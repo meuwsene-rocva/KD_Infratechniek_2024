@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oefening 5: Beproeven, meten & veilig in bedrijf stellen — MBO College Westpoort</title>
+  <meta name="description" content="Voer een isolatiemeting (meggeren), spannings- en draaiveldmeting én drukbeproeving uit, herstel gemeten afwijkingen en meld de inbedrijfstelling." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23ED1A3B'/%3E%3Cpath d='M8 11 L13.5 29 L20 16 L26.5 29 L32 11' fill='none' stroke='%23FFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            westpoort: { red: '#ED1A3B', dark: '#1B1918', bg: '#F4F5F7' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+:root {
+  --wp-red: #ED1A3B;
+  --wp-red-dark: #C41230;
+  --wp-red-soft: #FDE8EC;
+  --wp-ink: #1B1918;
+  --wp-ink-muted: #57534E;
+  --wp-bg: #F4F5F7;
+  --wp-surface: #FFFFFF;
+  --wp-border: #E2E5EB;
+  --wp-ok: #15803D;
+  --wp-ok-bg: #DCFCE7;
+  --wp-err: #B91C1C;
+  --wp-err-bg: #FEE2E2;
+  --wp-warn: #B45309;
+  --wp-warn-bg: #FEF3C7;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--wp-bg);
+  color: var(--wp-ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.westpoort-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+/* Embed / Canvas iframe mode */
+body.embed-mode .hide-in-embed {
+  display: none !important;
+}
+body.embed-mode .embed-compact-pad {
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.75rem !important;
+}
+body.embed-mode .embed-header {
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+/* Interactive SVG polish */
+.infra-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.svg-hotspot {
+  cursor: pointer;
+  transition: filter 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+.svg-hotspot:hover {
+  filter: brightness(1.06) drop-shadow(0 2px 6px rgba(27,25,24,0.18));
+}
+.svg-hotspot:focus-visible {
+  outline: 3px solid var(--wp-red);
+  outline-offset: 2px;
+}
+
+.zone-target {
+  cursor: pointer;
+  transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+.zone-target.zone-ready {
+  animation: pulseZone 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseZone {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.45; }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.anim-shake {
+  animation: shakeX 0.36s ease;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.anim-pop {
+  animation: popIn 0.24s ease-out forwards;
+}
+
+/* Large tablet-friendly action chips */
+.tool-btn {
+  min-height: 48px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+.tool-btn.selected {
+  border-color: var(--wp-red) !important;
+  background-color: var(--wp-red-soft) !important;
+  color: var(--wp-ink) !important;
+  box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.25);
+}
+.tool-btn.done {
+  border-color: #86EFAC !important;
+  background-color: #F0FDF4 !important;
+  color: #166534 !important;
+  opacity: 0.78;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #ECEEF2; }
+::-webkit-scrollbar-thumb { background: #C2C7D0; border-radius: 999px; }
+
+/* Print styling: print ONLY the certificate cleanly */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #FFFFFF !important; }
+  .no-print { display: none !important; }
+  #certificate-print-area {
+    display: block !important;
+    box-shadow: none !important;
+    border: 3px solid #1B1918 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    page-break-inside: avoid;
+  }
+  input.cert-name-input {
+    border: none !important;
+    border-bottom: 2px solid #1B1918 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#1B1918] min-h-screen flex flex-col">
+  <script>
+    (function(){
+      var p = new URLSearchParams(window.location.search);
+      var emb = p.get('embed') === 'true' || p.get('embed') === '1';
+      var ifr = false;
+      try { ifr = window.self !== window.top; } catch(e) { ifr = true; }
+      if (emb || ifr) document.body.classList.add('embed-mode');
+    })();
+  </script>
+
+  <!-- Compacte Westpoort Header (vergrendeld op 1 oefening, geen navigatie naar andere oefeningen) -->
+  <header class="no-print bg-white border-b border-[#E2E5EB] sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 embed-header flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 48" class="westpoort-logo" role="img" aria-label="MBO College Westpoort - ROC van Amsterdam">
+  <!-- Architectural Westpoort emblem -->
+  <g transform="translate(2, 4)">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="#ED1A3B"/>
+    <!-- Stylized W / infra conduit gateway -->
+    <path d="M8 11 L13.5 29 L20 16 L26.5 29 L32 11" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="8" y1="34" x2="32" y2="34" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  <!-- Crisp institutional wordmark -->
+  <text x="52" y="22" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" fill="#1B1918" letter-spacing="-0.02em">MBO College Westpoort</text>
+  <text x="52" y="38" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#ED1A3B" letter-spacing="0.06em">ROC VAN AMSTERDAM • INFRATECHNIEK</text>
+</svg>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-md bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">KD 23404 • B1-K1-W4</span>
+        <button type="button" id="sound-toggle-btn" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <span class="hidden sm:inline">Geluid aan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 embed-compact-pad">
+    <h1 class="sr-only">Oefening 5: Beproeven, meten & veilig in bedrijf stellen</h1>
+    <div id="exercise-root"></div>
+  </main>
+
+  <footer class="no-print hide-in-embed bg-white border-t border-[#E2E5EB] mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
+      <div><strong>MBO College Westpoort</strong> (ROC van Amsterdam) — Kwalificatiedossier Infratechniek (Crebonr. 23404, 2024)</div>
+      <div>Oefening 5 van 6 • B1-K1-W4 (Gevorderd+)</div>
+    </div>
+  </footer>
+
+  <script>
+// === MBO College Westpoort Infra Runtime ===
+window.InfraApp = (function() {
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.07) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    } catch (_) {}
+  }
+
+  function sfxOk() {
+    playTone(523.25, 0, 0.12, 'triangle', 0.07);
+    playTone(659.25, 0.09, 0.16, 'triangle', 0.07);
+  }
+
+  function sfxErr() {
+    playTone(190, 0, 0.12, 'sawtooth', 0.055);
+    playTone(145, 0.10, 0.16, 'sawtooth', 0.055);
+  }
+
+  function sfxSuccess() {
+    playTone(523.25, 0, 0.13, 'triangle', 0.08);
+    playTone(659.25, 0.11, 0.13, 'triangle', 0.08);
+    playTone(783.99, 0.22, 0.15, 'triangle', 0.08);
+    playTone(1046.5, 0.34, 0.28, 'triangle', 0.09);
+  }
+
+  function detectEmbedMode() {
+    const params = new URLSearchParams(window.location.search);
+    const paramEmbed = params.get('embed') === 'true' || params.get('embed') === '1';
+    let inIframe = false;
+    try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+    if (paramEmbed || inIframe) {
+      document.body.classList.add('embed-mode');
+      return true;
+    }
+    return false;
+  }
+
+  function toggleSound(btn) {
+    soundEnabled = !soundEnabled;
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(soundEnabled));
+      btn.innerHTML = soundEnabled
+        ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg><span class="hidden sm:inline">Geluid aan</span>'
+        : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span class="hidden sm:inline">Geluid uit</span>';
+    }
+    if (soundEnabled) sfxOk();
+  }
+
+  function saveProgress(exId, data) {
+    try {
+      const store = JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+      store[exId] = { ...data, updatedAt: new Date().toISOString() };
+      localStorage.setItem('wp_infra_2024_progress', JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function loadProgress() {
+    try {
+      return JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderFeedback(el, type, title, text, norm) {
+    if (!el) return;
+    const styles = {
+      ok: 'bg-[#DCFCE7] border-[#86EFAC] text-[#14532D]',
+      err: 'bg-[#FEE2E2] border-[#FCA5A5] text-[#7F1D1D]',
+      warn: 'bg-[#FEF3C7] border-[#FCD34D] text-[#78350F]',
+      info: 'bg-[#F8FAFC] border-[#CBD5E1] text-[#1B1918]'
+    };
+    const icons = {
+      ok: '<svg class="w-5 h-5 shrink-0 text-[#15803D]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      err: '<svg class="w-5 h-5 shrink-0 text-[#B91C1C]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
+      warn: '<svg class="w-5 h-5 shrink-0 text-[#B45309]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>',
+      info: '<svg class="w-5 h-5 shrink-0 text-[#ED1A3B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/></svg>'
+    };
+    el.className = 'rounded-xl border p-3.5 transition-all ' + (styles[type] || styles.info);
+    if (type === 'err') {
+      el.classList.remove('anim-shake');
+      void el.offsetWidth;
+      el.classList.add('anim-shake');
+    }
+    el.innerHTML =
+      '<div class="flex items-start gap-2.5">' +
+        (icons[type] || icons.info) +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="font-bold text-sm leading-snug">' + escHtml(title) + '</div>' +
+          '<p class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95">' + escHtml(text) + '</p>' +
+          (norm ? '<div class="mt-2 inline-flex items-center px-2 py-0.5 rounded bg-white/75 text-[11px] font-semibold tracking-wide uppercase border border-black/10">' + escHtml(norm) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderChecklist(el, items) {
+    if (!el) return;
+    el.innerHTML = items.map((item, idx) => {
+      const done = !!item.done;
+      const active = !!item.active && !done;
+      const cls = done
+        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+        : active
+          ? 'bg-[#FFF5F6] border-[#ED1A3B] text-[#1B1918] font-semibold shadow-xs'
+          : 'bg-white border-[#E2E5EB] text-[#57534E]';
+      const badge = done
+        ? '<span class="w-6 h-6 rounded-full bg-[#15803D] text-white flex items-center justify-center shrink-0 text-xs font-bold">✓</span>'
+        : active
+          ? '<span class="w-6 h-6 rounded-full bg-[#ED1A3B] text-white flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>'
+          : '<span class="w-6 h-6 rounded-full bg-[#E5E7EB] text-[#57534E] flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>';
+      return '<li class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm transition-colors ' + cls + '">' +
+        badge +
+        '<span class="leading-snug">' + escHtml(item.label) + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  return {
+    sfxOk, sfxErr, sfxSuccess,
+    detectEmbedMode, toggleSound,
+    saveProgress, loadProgress,
+    escHtml, renderFeedback, renderChecklist
+  };
+})();
+document.addEventListener('keydown', function(e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && (e.target.classList.contains('svg-hotspot') || e.target.classList.contains('zone-target'))) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+window.MountEx5 = function(root, onComplete) {
+  const { sfxOk, sfxErr, sfxSuccess, renderFeedback, renderChecklist, saveProgress } = window.InfraApp;
+
+  let state = {
+    phase: 1, // 1: Meggeren (L1,L2,L3 + fout L2 herstellen), 2: Spanning & Draaiveld (L -> R), 3: Druktest & KIAD water, 4: Aanwijzing, WV-melding & klant, 5: Done
+    selectedMeter: null, // 'megger' | 'duspol' | 'mano'
+    meggerRes: { L1: null, L2: null, L3: null },
+    l2Repaired: false,
+    l2Retested: false,
+    lsLive: false,
+    voltDone: false,
+    draaiveldMeasured: false,
+    phasesSwapped: false,
+    draaiveldOk: false,
+    pressureTested: false,
+    kiadApproved: false,
+    errors: 0,
+    completed: false
+  };
+
+  function reset() {
+    state = {
+      phase: 1,
+      selectedMeter: null,
+      meggerRes: { L1: null, L2: null, L3: null },
+      l2Repaired: false,
+      l2Retested: false,
+      lsLive: false,
+      voltDone: false,
+      draaiveldMeasured: false,
+      phasesSwapped: false,
+      draaiveldOk: false,
+      pressureTested: false,
+      kiadApproved: false,
+      errors: 0,
+      completed: false
+    };
+    render();
+    showFb('info', 'Opdracht: Beproeven, meten & veilig in bedrijf stellen', 'De combi-huisaansluiting (LS 3-fase + drinkwater) is gemonteerd maar nog spanningsloos. Kies eerst het juiste meetinstrument om de isolatieweerstand (meggeren) te testen!', 'B1-K1-W4 • BEI-BLS / KIAD');
+  }
+
+  function showFb(type, title, text, norm) {
+    renderFeedback(root.querySelector('#ex5-feedback'), type, title, text, norm);
+  }
+
+  function addError(title, text, norm) {
+    state.errors++;
+    sfxErr();
+    updateCounters();
+    showFb('err', title, text, norm);
+  }
+
+  function updateCounters() {
+    const errEl = root.querySelector('#ex5-errors');
+    if (errEl) errEl.textContent = String(state.errors);
+    const badge = root.querySelector('#ex5-phase-badge');
+    if (badge) {
+      const m = { 1: 'Fase 1/4: Meggeren', 2: 'Fase 2/4: Spanning & Draaiveld', 3: 'Fase 3/4: Druktest & KIAD', 4: 'Fase 4/4: Inbedrijfstelling', 5: 'Afgerond ✓' };
+      badge.textContent = m[state.phase] || '';
+    }
+    renderChecklist(root.querySelector('#ex5-checklist'), [
+      { label: 'Isolatieweerstand meten (Megger) & L2-fout herstellen', done: state.l2Retested, active: state.phase === 1 },
+      { label: '230/400 V & rechtsdraaiend draaiveld (R) aantonen', done: state.draaiveldOk, active: state.phase === 2 },
+      { label: 'Dichtheidsbeproeving (3,0 bar) & KIAD-bemonstering', done: state.kiadApproved, active: state.phase === 3 },
+      { label: 'WV-melding inbedrijfstelling & klant informeren', done: state.completed, active: state.phase === 4 }
+    ]);
+  }
+
+  function buildSvg() {
+    const meggerText = state.l2Retested
+      ? 'L2: 210 MΩ OK'
+      : state.meggerRes.L2 === 'FAIL'
+        ? 'L2: 0,12 MΩ !'
+        : state.meggerRes.L3
+          ? 'L3: 195 MΩ OK'
+          : state.meggerRes.L1
+            ? 'L1: 240 MΩ OK'
+            : '500V DC • ---';
+
+    const duspolText = state.draaiveldOk
+      ? '400V • R ↻ OK'
+      : state.draaiveldMeasured
+        ? '400V • L ↺ FOUT'
+        : state.voltDone
+          ? '231V / 401V'
+          : state.lsLive
+            ? 'Klaar (230/400V)'
+            : 'UIT (0 V)';
+
+    const manoText = state.pressureTested ? '3,00 bar (Δ0,00)' : '0,00 bar';
+    const needleAngle = state.pressureTested ? 35 : -110; // deg
+
+    return `
+    <svg viewBox="0 0 840 520" class="infra-svg rounded-xl border border-[#D8DCE3] bg-[#F1F5F9]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Meetopstelling elektra en drinkwater in de meterkast">
+      <!-- Bovenbalk -->
+      <rect x="0" y="0" width="840" height="44" fill="#1B1918"/>
+      <text x="18" y="27" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">COMBI-MEETOPSTELLING — BEPROEVEN, METEN &amp; IN BEDRIJF STELLEN (B1-K1-W4)</text>
+      <rect x="646" y="10" width="178" height="24" rx="5" fill="${state.completed ? '#15803D' : state.lsLive ? '#D97706' : '#475569'}"/>
+      <text x="735" y="26" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">${state.completed ? 'IN BEDRIJF GESTELD ✓' : state.lsLive ? '⚡ LS ONDER SPANNING' : 'LS SPANNINGSLOOS'}</text>
+
+      <!-- LINKERPANEEL: LS-Aansluiting Meetpunten (x=20..448, y=58..342) -->
+      <rect x="20" y="58" width="428" height="284" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="34" y="70" width="400" height="28" rx="6" fill="#1E293B"/>
+      <text x="234" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">LAAGSPANNING (HAK) — MEETPUNTEN L1 / L2 / L3 / N / PE</text>
+
+      <!-- 3 Fase meetknoppen voor Meggeren / Meten -->
+      ${[
+        { id: 'L1', x: 90, col: '#92400E', val: state.meggerRes.L1 ? '240 MΩ ✓' : 'Nog meten' },
+        { id: 'L2', x: 234, col: '#1F2937', val: state.l2Retested ? '210 MΩ ✓' : state.l2Repaired ? 'Hersteld: hertest!' : state.meggerRes.L2 === 'FAIL' ? '0,12 MΩ AFKEUR!' : 'Nog meten' },
+        { id: 'L3', x: 378, col: '#64748B', val: state.meggerRes.L3 ? '195 MΩ ✓' : 'Nog meten' }
+      ].map(p => {
+        const isFail = p.id === 'L2' && state.meggerRes.L2 === 'FAIL' && !state.l2Repaired;
+        const isOk = (p.id === 'L1' && state.meggerRes.L1) || (p.id === 'L3' && state.meggerRes.L3) || (p.id === 'L2' && state.l2Retested);
+        const canTap = state.phase === 1 && state.selectedMeter === 'megger';
+        return `
+          <g class="${canTap ? 'svg-hotspot' : ''}" data-megger="${p.id}" tabindex="0" role="button" aria-label="Isolatieweerstand meten op ${p.id}">
+            <rect x="${p.x - 56}" y="112" width="112" height="108" rx="10" fill="${isFail ? '#FEE2E2' : isOk ? '#F0FDF4' : '#F8FAFC'}" stroke="${isFail ? '#DC2626' : canTap && !isOk ? '#ED1A3B' : isOk ? '#15803D' : '#94A3B8'}" stroke-width="${canTap && !isOk ? '2.5' : '1.8'}"/>
+            <circle cx="${p.x}" cy="144" r="18" fill="${p.col}" stroke="#1B1918" stroke-width="2"/>
+            <text x="${p.x}" y="149" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="900" fill="#FFFFFF">${p.id}</text>
+            <text x="${p.x}" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#475569">t.o.v. PE (500V)</text>
+            <text x="${p.x}" y="204" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="${isFail ? '#B91C1C' : isOk ? '#15803D' : '#1B1918'}">${p.val}</text>
+          </g>
+        `;
+      }).join('')}
+
+      <!-- Onderste balk in LS-paneel: Spanning & Draaiveld meetvlak -->
+      <g class="${state.phase === 2 && state.selectedMeter === 'duspol' ? 'svg-hotspot' : ''}" data-ls-live="measure" tabindex="0" role="button" aria-label="Spanning en draaiveld meten">
+        <rect x="34" y="234" width="400" height="94" rx="10" fill="${state.draaiveldOk ? '#DCFCE7' : state.draaiveldMeasured ? '#FEF3C7' : '#F8FAFC'}" stroke="${state.phase === 2 && state.selectedMeter === 'duspol' ? '#ED1A3B' : state.draaiveldOk ? '#15803D' : '#94A3B8'}" stroke-width="${state.phase === 2 && state.selectedMeter === 'duspol' ? '2.8' : '1.8'}"/>
+        <text x="234" y="258" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#1B1918">SPANNINGS- &amp; DRAAIVELDMETING (NA INSCHAKELEN)</text>
+        <text x="128" y="286" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#334155">L1–N: ${state.voltDone ? '231 V ✓' : '---'}</text>
+        <text x="234" y="286" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#334155">L1–L2: ${state.voltDone ? '401 V ✓' : '---'}</text>
+        <text x="346" y="286" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="${state.draaiveldOk ? '#15803D' : state.draaiveldMeasured ? '#B91C1C' : '#334155'}">Draaiveld: ${state.draaiveldOk ? 'R (Rechts) ✓' : state.draaiveldMeasured ? 'L (Links)!' : '---'}</text>
+        <text x="234" y="313" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="${state.phase === 2 ? '#ED1A3B' : '#64748B'}">${state.phase === 1 ? 'Eerst meggeren &amp; goedkeuren (≥ 1 MΩ)' : state.draaiveldOk ? 'Alle LS-metingen conform norm ✓' : state.draaiveldMeasured && !state.phasesSwapped ? 'Afwijking! Wissel 2 fasen rechts in bedienpaneel' : 'Tik hier met de Spanningstester/Draaiveldmeter'}</text>
+      </g>
+
+      <!-- RECHTERPANEEL: Drinkwater / Gas Beproeving (x=464..820, y=58..342) -->
+      <rect x="464" y="58" width="356" height="284" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="478" y="70" width="328" height="28" rx="6" fill="#1D4ED8"/>
+      <text x="642" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">DRINKWATER / GAS — DICHTHEID &amp; KIAD</text>
+
+      <!-- Drinkwaterleiding & testnippel -->
+      <rect x="486" y="218" width="312" height="24" rx="12" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/>
+      <!-- Hoofdafsluiter -->
+      <g transform="translate(524, 198)">
+        <rect x="0" y="12" width="32" height="40" rx="4" fill="#334155" stroke="#1B1918" stroke-width="1.5"/>
+        <rect x="-12" y="2" width="56" height="12" rx="4" fill="${state.completed ? '#22C55E' : '#EF4444'}" stroke="#1B1918" stroke-width="1.5"/>
+        <text x="16" y="70" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#1B1918">${state.completed ? 'OPEN ✓' : 'DICHT'}</text>
+      </g>
+
+      <!-- Analoge Manometer SVG -->
+      <g class="${state.phase === 3 && state.selectedMeter === 'mano' && !state.pressureTested ? 'svg-hotspot' : ''}" data-pressure="test" tabindex="0" role="button" aria-label="Druktest uitvoeren op testnippel">
+        <line x1="654" y1="218" x2="654" y2="188" stroke="#475569" stroke-width="6"/>
+        <circle cx="654" cy="148" r="42" fill="#FFFFFF" stroke="${state.phase === 3 && state.selectedMeter === 'mano' && !state.pressureTested ? '#ED1A3B' : '#334155'}" stroke-width="${state.phase === 3 && state.selectedMeter === 'mano' && !state.pressureTested ? '4' : '3'}"/>
+        <circle cx="654" cy="148" r="34" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <!-- Schaalwaarden -->
+        <text x="630" y="166" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#475569">0</text>
+        <text x="654" y="124" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#15803D">3 bar</text>
+        <text x="678" y="166" text-anchor="end" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#B91C1C">6</text>
+        <!-- Wijzer -->
+        <g transform="translate(654, 148) rotate(${needleAngle})">
+          <line x1="0" y1="6" x2="0" y2="-28" stroke="#ED1A3B" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="5" fill="#1B1918"/>
+        </g>
+        <text x="744" y="142" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#1B1918">Manometer</text>
+        <text x="744" y="158" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="${state.pressureTested ? '#15803D' : '#64748B'}">${state.pressureTested ? '3,0 bar OK ✓' : 'Tik: druktest'}</text>
+      </g>
+
+      <!-- KIAD statusbalk -->
+      <rect x="486" y="278" width="312" height="48" rx="8" fill="${state.kiadApproved ? '#DCFCE7' : '#F8FAFC'}" stroke="${state.kiadApproved ? '#15803D' : '#CBD5E1'}" stroke-width="1.5"/>
+      <text x="642" y="298" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="${state.kiadApproved ? '#14532D' : '#334155'}">KIAD DRINKWATERHYGIËNE</text>
+      <text x="642" y="315" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="${state.kiadApproved ? '#15803D' : '#64748B'}">${state.kiadApproved ? 'Gespoeld &amp; watermonster goedgekeurd ✓' : 'Wacht op druktest &amp; bemonstering'}</text>
+
+      <!-- ONDERBALK: 3 INTERACTIEVE MEETINSTRUMENTEN (y=360..506) -->
+      <rect x="20" y="360" width="800" height="146" rx="12" fill="#1B1918"/>
+      <text x="38" y="384" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#A8A29E" letter-spacing="0.06em">MEETINSTRUMENTEN — TIK OM TE SELECTEREN</text>
+
+      ${[
+        { id: 'megger', x: 38, title: '1. Isolatietester (Megger)', sub: 'Isolatieweerstand (≥ 1 MΩ)', disp: meggerText, accent: '#F59E0B' },
+        { id: 'duspol', x: 298, title: '2. Spanning- & Draaiveldmeter', sub: '230/400 V & Draaiveld (R)', disp: duspolText, accent: '#38BDF8' },
+        { id: 'mano',   x: 558, title: '3. Druk-/Dichtheidsmeter', sub: 'Sterkte- & dichtheidstest', disp: manoText, accent: '#4ADE80' }
+      ].map(m => {
+        const sel = state.selectedMeter === m.id;
+        return `
+          <g class="svg-hotspot" data-meter="${m.id}" tabindex="0" role="button" aria-label="Selecteer ${m.title}">
+            <rect x="${m.x}" y="396" width="244" height="96" rx="10" fill="${sel ? '#332F2D' : '#262322'}" stroke="${sel ? '#ED1A3B' : '#44403C'}" stroke-width="${sel ? '3' : '1.5'}"/>
+            <text x="${m.x + 14}" y="418" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">${m.title}</text>
+            <text x="${m.x + 14}" y="434" font-family="Inter,sans-serif" font-size="10" fill="#A8A29E">${m.sub}</text>
+            <rect x="${m.x + 14}" y="446" width="216" height="34" rx="6" fill="#0F172A" stroke="${m.accent}" stroke-width="1.4"/>
+            <text x="${m.x + 122}" y="468" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="${m.accent}">${m.disp}</text>
+          </g>
+        `;
+      }).join('')}
+    </svg>`;
+  }
+
+  function renderActionPanel() {
+    const panel = root.querySelector('#ex5-action-panel');
+    if (!panel) return;
+
+    if (state.phase === 1) {
+      const allThree = state.meggerRes.L1 && state.meggerRes.L2 && state.meggerRes.L3;
+      if (state.meggerRes.L2 === 'FAIL' && !state.l2Repaired) {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#B91C1C] mb-2">Afwijking gemeten bij L2: 0,12 MΩ!</div>
+          <p class="text-xs text-[#57534E] mb-3">De minimale isolatieweerstand is <strong>1,0 MΩ</strong> (500 V DC). Wat doe je met fase L2?</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" data-fixl2="repair" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 bg-white border-[#ED1A3B] hover:bg-[#FFF5F6] text-xs sm:text-sm font-bold text-[#1B1918]">
+              Afkeuren! Niet inschakelen — beschadigde isolatie op L2 herstellen en opnieuw meggeren.
+            </button>
+            <button type="button" data-fixl2="ignore" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+              0,12 MΩ is boven nul, dus we kunnen de spanning er gewoon alvast opzetten.
+            </button>
+          </div>
+        `;
+        panel.querySelectorAll('[data-fixl2]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.fixl2 === 'repair') {
+              state.l2Repaired = true;
+              sfxOk();
+              showFb('ok', 'Isolatiefout op L2 hersteld!', 'Tik nu met de Megger nogmaals op meetpunt L2 om de herstelde kabel te hertesten.', 'BEI-BLS • Meggeren');
+              render();
+            } else {
+              addError('Gevaar! Isolatieweerstand < 1 MΩ is AFKEUR!', 'Bij 0,12 MΩ zit er vocht of beschadigde isolatie in de kabel/mof. Inschakelen veroorzaakt direct aardfout, kortsluiting of brand! Eerst herstellen en opnieuw meggeren.', 'NEN 1010 / BEI-BLS');
+            }
+          });
+        });
+      } else {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Fase 1 — Isolatieweerstand meten (Megger)</div>
+          <p class="text-xs sm:text-sm text-[#1B1918] mb-3">1) Tik onderaan in de tekening op de <strong>Isolatietester (Megger)</strong>.<br/>2) Meet <strong>L1, L2 en L3</strong> t.o.v. PE (norm ≥ 1,0 MΩ).</p>
+          <div class="rounded-lg bg-[#F8FAFC] border border-[#E2E5EB] p-3 text-xs text-[#475569]">
+            ${allThree && state.l2Repaired && !state.l2Retested ? '<strong class="text-[#ED1A3B]">Hertest nu L2 met de Megger!</strong>' : 'Let op: meggeren doe je ALTIJD op een spanningsloze installatie!'}
+          </div>
+        `;
+      }
+    } else if (state.phase === 2) {
+      if (state.draaiveldMeasured && !state.phasesSwapped) {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#B45309] mb-2">Draaiveld is L (Linksdraaiend)!</div>
+          <p class="text-xs text-[#57534E] mb-3">De spanningen (231 V / 401 V) kloppen, maar het draaiveld is <strong>linksdraaiend</strong>. Volgens netbeheereisen moet het draaiveld <strong>rechtsdraaiend (R)</strong> zijn. Wat doe je?</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" data-swap="ok" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 bg-white border-[#ED1A3B] hover:bg-[#FFF5F6] text-xs sm:text-sm font-bold text-[#1B1918]">
+              Eerst veiligstellen → twee fasen (L2 &amp; L3) wisselen → opnieuw draaiveld meten.
+            </button>
+            <button type="button" data-swap="bad" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+              Zo laten staan; een 3-fase warmtepomp of motor past zich vanzelf aan.
+            </button>
+          </div>
+        `;
+        panel.querySelectorAll('[data-swap]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.swap === 'ok') {
+              state.phasesSwapped = true;
+              sfxOk();
+              showFb('ok', 'Fasen L2 en L3 veilig gewisseld!', 'Meet nu opnieuw met de Spanning- & Draaiveldmeter op het meetvlak om een rechtsdraaiend draaiveld (R) aan te tonen.', 'P2-K1-W4 • Draaiveld');
+              render();
+            } else {
+              addError('Verkeerd draaiveld veroorzaakt schade!', 'Bij een linksdraaiend draaiveld draaien 3-fasemotoren, pompen en compressoren de verkeerde kant op. Wissel (na veiligstellen!) twee fasen om en controleer opnieuw.', 'P2-K1-W4 • Draaiveldmeting');
+            }
+          });
+        });
+      } else {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Fase 2 — Spanning &amp; Draaiveld controleren</div>
+          <p class="text-xs sm:text-sm text-[#1B1918] mb-3">De isolatieweerstand is goedgekeurd en het netdeel is veilig onder spanning gezet. Selecteer onderaan de <strong>Spanning- &amp; Draaiveldmeter</strong> en tik op het meetvlak in de HAK.</p>
+        `;
+      }
+    } else if (state.phase === 3) {
+      if (!state.pressureTested) {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Fase 3 — Dichtheidsbeproeving (VIAG / KIAD)</div>
+          <p class="text-xs sm:text-sm text-[#1B1918] mb-3">Selecteer onderaan de <strong>Druk-/Dichtheidsmeter (Manometer)</strong> en tik op de manometer bij de drinkwaterleiding om de sterkte- en dichtheidsproef uit te voeren.</p>
+        `;
+      } else {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] mb-2">Druktest dicht (3,00 bar, Δp = 0,00) — Nu KIAD!</div>
+          <p class="text-xs text-[#57534E] mb-3">De nieuwe drinkwaterleiding is volledig dicht. Wat is volgens <strong>KIAD</strong> verplicht vóórdat je het netdeel openzet naar de verbruiker?</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" data-kiad="ok" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+              Leiding spoelen/reinigen, bemonsteringsklaar opleveren en pas na goedkeuring van het watermonster in bedrijf stellen.
+            </button>
+            <button type="button" data-kiad="bad" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+              Direct de hoofdafsluiter openzetten; de druktest was immers goed dus het water is schoon.
+            </button>
+          </div>
+        `;
+        panel.querySelectorAll('[data-kiad]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.kiad === 'ok') {
+              state.kiadApproved = true;
+              state.phase = 4;
+              sfxOk();
+              showFb('ok', 'KIAD-bemonstering goedgekeurd!', 'Het watermonster voldoet aan de drinkwaternorm. Rond nu Stap 4 af: aanwijzingsbeleid checken, inbedrijfstelling melden bij WV en de klant adviseren.', 'B1-K1-W4 • KIAD');
+              render();
+            } else {
+              addError('Drinkwaterhygiëne (KIAD) geschonden!', 'Een dichte leiding kan nog steeds bacteriën of vervuiling bevatten. Volgens B1-K1-W4 en KIAD lever je het netdeel eerst bemonsteringsklaar op en wacht je op goedkeuring van het monster!', 'KIAD • Drinkwaterveiligheid');
+            }
+          });
+        });
+      }
+    } else if (state.phase === 4) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Fase 4 — Aanwijzingsbeleid, WV-melding &amp; Klantadvies</div>
+        <p class="text-xs text-[#57534E] mb-3">Alle metingen en beproevingen zijn goedgekeurd. Kies de juiste afronding van de inbedrijfstelling:</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-comm="ok" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+            Controleren of ik bevoegd ben (aanwijzingsbeleid) → inbedrijfstelling melden bij de WV → klant informeren (kranen kort doorspoelen/ontluchten).
+          </button>
+          <button type="button" data-comm="bad1" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+            Alles inschakelen en direct wegrijden zonder de WV of bewoner te melden; de klant ziet zelf wel dat er weer stroom en water is.
+          </button>
+        </div>
+      `;
+      panel.querySelectorAll('[data-comm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.comm === 'ok') {
+            state.completed = true;
+            state.phase = 5;
+            sfxSuccess();
+            saveProgress('ex5', { completed: true, errors: state.errors });
+            showFb('ok', 'Oefening 5 voltooid! Aansluiting veilig in bedrijf gesteld', 'Top! Je hebt gemeggerd, een isolatiefout én fout draaiveld hersteld, de druktest & KIAD-bemonstering gevolgd en correct gemeld bij WV en klant. Aantal fouten: ' + state.errors + '.', 'B1-K1-W4 Behaald ✓');
+            render();
+            if (onComplete) onComplete({ id: 'ex5', errors: state.errors });
+          } else {
+            addError('Onvolledige inbedrijfstelling!', 'Volgens het KD (B1-K1-W4 / P1-K1-W4 / P2-K1-W4) mag je alleen in bedrijf stellen als je bevoegd bent (of onder toezicht staat), meld je dit altijd bij de WV én informeer je de klant over status en eventuele adviezen!', 'B1-K1-W4 • Aanwijzingsbeleid');
+          }
+        });
+      });
+    } else {
+      panel.innerHTML = `
+        <div class="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] p-4 text-[#14532D] anim-pop">
+          <div class="font-extrabold text-base">Beproeven &amp; inbedrijfstellen geslaagd!</div>
+          <p class="text-xs sm:text-sm mt-1">Alle meet- en teststappen uit <strong>B1-K1-W4</strong> voltooid met <strong>${state.errors} fout(en)</strong>.</p>
+          <button type="button" id="ex5-replay" class="mt-3 px-4 py-2.5 rounded-lg bg-[#1B1918] text-white text-xs sm:text-sm font-bold hover:bg-[#333] cursor-pointer">Oefening opnieuw spelen</button>
+        </div>
+      `;
+      panel.querySelector('#ex5-replay').addEventListener('click', reset);
+    }
+  }
+
+  function bindSvgEvents() {
+    const svgWrap = root.querySelector('#ex5-svg-wrap');
+    if (!svgWrap) return;
+
+    svgWrap.querySelectorAll('[data-meter]').forEach(el => {
+      el.addEventListener('click', () => {
+        const m = el.dataset.meter;
+        if (state.phase === 1 && m !== 'megger') {
+          addError('Verkeerd instrument voor Fase 1!', 'De LS-kabel is nu spanningsloos. Meet vóór inschakelen eerst de isolatieweerstand met de Isolatietester (Megger)!', 'BEI-BLS • Meggeren');
+          return;
+        }
+        if (state.phase === 2 && m === 'megger') {
+          addError('NOOIT meggeren onder spanning!', 'De installatie staat nu onder 230/400 V spanning! Een isolatietester (Megger) mag uitsluitend op een spanningsloze installatie worden gebruikt. Kies de Spanning- & Draaiveldmeter!', 'BEI-BLS • Meetveiligheid');
+          return;
+        }
+        if (state.phase === 2 && m !== 'duspol') {
+          addError('Verkeerd instrument!', 'Kies de 2-polige Spanning- & Draaiveldmeter om 230/400 V en het draaiveld te controleren.', 'P2-K1-W4');
+          return;
+        }
+        if (state.phase === 3 && m !== 'mano') {
+          addError('Verkeerd instrument voor de waterleiding!', 'Voor de sterkte- en dichtheidsbeproeving gebruik je de Druk-/Dichtheidsmeter (Manometer).', 'VIAG / KIAD');
+          return;
+        }
+        state.selectedMeter = m;
+        sfxOk();
+        render();
+      });
+    });
+
+    svgWrap.querySelectorAll('[data-megger]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (state.phase !== 1) return;
+        if (state.selectedMeter !== 'megger') {
+          showFb('warn', 'Kies eerst de Isolatietester (Megger)', 'Tik onderaan op de Isolatietester (Megger) en tik daarna op L1, L2 en L3.', 'Meggeren');
+          return;
+        }
+        const ph = el.dataset.megger;
+        if (ph === 'L1') {
+          state.meggerRes.L1 = 'OK';
+          sfxOk();
+          showFb('ok', 'L1–PE gemeten: 240 MΩ (Goed!)', 'Ruim boven de grenswaarde van 1,0 MΩ. Meet nu ook L2 en L3.', 'NEN 1010 • Isolatieweerstand');
+        } else if (ph === 'L3') {
+          state.meggerRes.L3 = 'OK';
+          sfxOk();
+          showFb('ok', 'L3–PE gemeten: 195 MΩ (Goed!)', 'Ruim boven de grenswaarde van 1,0 MΩ.', 'NEN 1010 • Isolatieweerstand');
+        } else if (ph === 'L2') {
+          if (!state.l2Repaired) {
+            state.meggerRes.L2 = 'FAIL';
+            sfxErr();
+            showFb('warn', 'AFKEUR! L2–PE meet slechts 0,12 MΩ!', 'Dat ligt ver onder de norm (≥ 1,0 MΩ). Kies rechts hoe je deze isolatiefout oplost!', 'BEI-BLS • Isolatiefout');
+          } else {
+            state.l2Retested = true;
+            sfxOk();
+            showFb('ok', 'Hertest L2–PE: 210 MΩ (Goedgekeurd!)', 'Alle fasen voldoen nu aan de isolatieweerstand!', 'Meggeren OK ✓');
+          }
+        }
+        if (state.meggerRes.L1 === 'OK' && state.meggerRes.L3 === 'OK' && state.l2Retested) {
+          state.phase = 2;
+          state.lsLive = true;
+          state.selectedMeter = null;
+          showFb('ok', 'Meggeren afgerond — LS ingeschakeld voor test!', 'Alle 3 fasen zijn ≥ 195 MΩ. Nu staat de kast onder spanning: selecteer de Spanning- & Draaiveldmeter en controleer 230/400 V en het draaiveld!', 'P2-K1-W4 • Spanning & Draaiveld');
+        }
+        render();
+      });
+    });
+
+    const liveEl = svgWrap.querySelector('[data-ls-live="measure"]');
+    if (liveEl) {
+      liveEl.addEventListener('click', () => {
+        if (state.phase !== 2) return;
+        if (state.selectedMeter !== 'duspol') {
+          showFb('warn', 'Kies eerst de Spanning- & Draaiveldmeter', 'Tik onderaan op instrument 2 (Spanning- & Draaiveldmeter).', 'P2-K1-W4');
+          return;
+        }
+        if (!state.phasesSwapped) {
+          state.voltDone = true;
+          state.draaiveldMeasured = true;
+          sfxErr();
+          showFb('warn', 'Spanning goed (231 V / 401 V), maar draaiveld is LINKS (L)!', 'Volgens netbeheereis moet het draaiveld rechtsdraaiend (R) zijn. Kies rechts de juiste correctie-actie!', 'P2-K1-W4 • Draaiveld');
+          render();
+        } else {
+          state.draaiveldOk = true;
+          state.phase = 3;
+          state.selectedMeter = null;
+          sfxOk();
+          showFb('ok', 'Draaiveld nu R (Rechtsdraaiend) — LS goedgekeurd!', 'Ga door met Fase 3: selecteer de Druk-/Dichtheidsmeter (Manometer) en beproef de nieuwe drinkwaterleiding op sterkte en dichtheid.', 'B1-K1-W4 • VIAG / KIAD');
+          render();
+        }
+      });
+    }
+
+    const presEl = svgWrap.querySelector('[data-pressure="test"]');
+    if (presEl) {
+      presEl.addEventListener('click', () => {
+        if (state.phase !== 3 || state.pressureTested) return;
+        if (state.selectedMeter !== 'mano') {
+          showFb('warn', 'Selecteer eerst de Manometer', 'Tik onderaan op instrument 3 (Druk-/Dichtheidsmeter) en tik daarna op de manometer.', 'VIAG / KIAD');
+          return;
+        }
+        state.pressureTested = true;
+        sfxOk();
+        showFb('ok', 'Drukproef geslaagd: stabiel 3,00 bar (0,00 bar drukval)', 'De leiding is dicht! Beantwoord rechts nog de verplichte KIAD-vraag voor drinkwater voordat je openzet.', 'KIAD • Sterkte & Dichtheid');
+        render();
+      });
+    }
+  }
+
+  function render() {
+    const svgWrap = root.querySelector('#ex5-svg-wrap');
+    if (svgWrap) {
+      svgWrap.innerHTML = buildSvg();
+      bindSvgEvents();
+    }
+    updateCounters();
+    renderActionPanel();
+  }
+
+  root.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-3 sm:p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FDE8EC] text-[#ED1A3B] text-xs font-bold">B1-K1-W4 • Gevorderd+</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#1B1918] mt-0.5">5. Beproeven, meten &amp; veilig in bedrijf stellen</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="ex5-phase-badge" class="px-2.5 py-1 rounded-lg bg-[#1B1918] text-white text-xs font-bold">Fase 1/4</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">Fouten: <span id="ex5-errors" class="text-[#ED1A3B]">0</span></span>
+              <button type="button" id="ex5-reset" class="px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">Opnieuw</button>
+            </div>
+          </div>
+          <div id="ex5-svg-wrap"></div>
+        </div>
+        <div id="ex5-feedback"></div>
+      </div>
+      <div class="lg:col-span-4 space-y-3">
+        <div id="ex5-action-panel" class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs"></div>
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#57534E] mb-2.5">Voortgangschecklist</div>
+          <ul id="ex5-checklist" class="space-y-2"></ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#ex5-reset').addEventListener('click', reset);
+  reset();
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  window.InfraApp.detectEmbedMode();
+  var soundBtn = document.getElementById('sound-toggle-btn');
+  if (soundBtn) soundBtn.addEventListener('click', function() { window.InfraApp.toggleSound(soundBtn); });
+  window.MountEx5(document.getElementById('exercise-root'));
+});
+  </script>
+</body>
+</html>

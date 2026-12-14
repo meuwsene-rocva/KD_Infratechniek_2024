@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oefening 3: Veiligstellen & leidingen aanleggen in de sleuf — MBO College Westpoort</title>
+  <meta name="description" content="Doorloop de 5 veiligheidsregels (incl. testen–meten–testen) en bouw de productiesleuf op met zandbed, dieptes, hygiënische drinkwaterbuis en gaswerende geveldoorvoer." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23ED1A3B'/%3E%3Cpath d='M8 11 L13.5 29 L20 16 L26.5 29 L32 11' fill='none' stroke='%23FFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            westpoort: { red: '#ED1A3B', dark: '#1B1918', bg: '#F4F5F7' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+:root {
+  --wp-red: #ED1A3B;
+  --wp-red-dark: #C41230;
+  --wp-red-soft: #FDE8EC;
+  --wp-ink: #1B1918;
+  --wp-ink-muted: #57534E;
+  --wp-bg: #F4F5F7;
+  --wp-surface: #FFFFFF;
+  --wp-border: #E2E5EB;
+  --wp-ok: #15803D;
+  --wp-ok-bg: #DCFCE7;
+  --wp-err: #B91C1C;
+  --wp-err-bg: #FEE2E2;
+  --wp-warn: #B45309;
+  --wp-warn-bg: #FEF3C7;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--wp-bg);
+  color: var(--wp-ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.westpoort-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+/* Embed / Canvas iframe mode */
+body.embed-mode .hide-in-embed {
+  display: none !important;
+}
+body.embed-mode .embed-compact-pad {
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.75rem !important;
+}
+body.embed-mode .embed-header {
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+/* Interactive SVG polish */
+.infra-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.svg-hotspot {
+  cursor: pointer;
+  transition: filter 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+.svg-hotspot:hover {
+  filter: brightness(1.06) drop-shadow(0 2px 6px rgba(27,25,24,0.18));
+}
+.svg-hotspot:focus-visible {
+  outline: 3px solid var(--wp-red);
+  outline-offset: 2px;
+}
+
+.zone-target {
+  cursor: pointer;
+  transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+.zone-target.zone-ready {
+  animation: pulseZone 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseZone {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.45; }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.anim-shake {
+  animation: shakeX 0.36s ease;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.anim-pop {
+  animation: popIn 0.24s ease-out forwards;
+}
+
+/* Large tablet-friendly action chips */
+.tool-btn {
+  min-height: 48px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+.tool-btn.selected {
+  border-color: var(--wp-red) !important;
+  background-color: var(--wp-red-soft) !important;
+  color: var(--wp-ink) !important;
+  box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.25);
+}
+.tool-btn.done {
+  border-color: #86EFAC !important;
+  background-color: #F0FDF4 !important;
+  color: #166534 !important;
+  opacity: 0.78;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #ECEEF2; }
+::-webkit-scrollbar-thumb { background: #C2C7D0; border-radius: 999px; }
+
+/* Print styling: print ONLY the certificate cleanly */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #FFFFFF !important; }
+  .no-print { display: none !important; }
+  #certificate-print-area {
+    display: block !important;
+    box-shadow: none !important;
+    border: 3px solid #1B1918 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    page-break-inside: avoid;
+  }
+  input.cert-name-input {
+    border: none !important;
+    border-bottom: 2px solid #1B1918 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#1B1918] min-h-screen flex flex-col">
+  <script>
+    (function(){
+      var p = new URLSearchParams(window.location.search);
+      var emb = p.get('embed') === 'true' || p.get('embed') === '1';
+      var ifr = false;
+      try { ifr = window.self !== window.top; } catch(e) { ifr = true; }
+      if (emb || ifr) document.body.classList.add('embed-mode');
+    })();
+  </script>
+
+  <!-- Compacte Westpoort Header (vergrendeld op 1 oefening, geen navigatie naar andere oefeningen) -->
+  <header class="no-print bg-white border-b border-[#E2E5EB] sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 embed-header flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 48" class="westpoort-logo" role="img" aria-label="MBO College Westpoort - ROC van Amsterdam">
+  <!-- Architectural Westpoort emblem -->
+  <g transform="translate(2, 4)">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="#ED1A3B"/>
+    <!-- Stylized W / infra conduit gateway -->
+    <path d="M8 11 L13.5 29 L20 16 L26.5 29 L32 11" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="8" y1="34" x2="32" y2="34" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  <!-- Crisp institutional wordmark -->
+  <text x="52" y="22" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" fill="#1B1918" letter-spacing="-0.02em">MBO College Westpoort</text>
+  <text x="52" y="38" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#ED1A3B" letter-spacing="0.06em">ROC VAN AMSTERDAM • INFRATECHNIEK</text>
+</svg>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-md bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">KD 23404 • B1-K1-W3</span>
+        <button type="button" id="sound-toggle-btn" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <span class="hidden sm:inline">Geluid aan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 embed-compact-pad">
+    <h1 class="sr-only">Oefening 3: Veiligstellen & leidingen aanleggen in de sleuf</h1>
+    <div id="exercise-root"></div>
+  </main>
+
+  <footer class="no-print hide-in-embed bg-white border-t border-[#E2E5EB] mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
+      <div><strong>MBO College Westpoort</strong> (ROC van Amsterdam) — Kwalificatiedossier Infratechniek (Crebonr. 23404, 2024)</div>
+      <div>Oefening 3 van 6 • B1-K1-W3 (Gevorderd)</div>
+    </div>
+  </footer>
+
+  <script>
+// === MBO College Westpoort Infra Runtime ===
+window.InfraApp = (function() {
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.07) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    } catch (_) {}
+  }
+
+  function sfxOk() {
+    playTone(523.25, 0, 0.12, 'triangle', 0.07);
+    playTone(659.25, 0.09, 0.16, 'triangle', 0.07);
+  }
+
+  function sfxErr() {
+    playTone(190, 0, 0.12, 'sawtooth', 0.055);
+    playTone(145, 0.10, 0.16, 'sawtooth', 0.055);
+  }
+
+  function sfxSuccess() {
+    playTone(523.25, 0, 0.13, 'triangle', 0.08);
+    playTone(659.25, 0.11, 0.13, 'triangle', 0.08);
+    playTone(783.99, 0.22, 0.15, 'triangle', 0.08);
+    playTone(1046.5, 0.34, 0.28, 'triangle', 0.09);
+  }
+
+  function detectEmbedMode() {
+    const params = new URLSearchParams(window.location.search);
+    const paramEmbed = params.get('embed') === 'true' || params.get('embed') === '1';
+    let inIframe = false;
+    try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+    if (paramEmbed || inIframe) {
+      document.body.classList.add('embed-mode');
+      return true;
+    }
+    return false;
+  }
+
+  function toggleSound(btn) {
+    soundEnabled = !soundEnabled;
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(soundEnabled));
+      btn.innerHTML = soundEnabled
+        ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg><span class="hidden sm:inline">Geluid aan</span>'
+        : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span class="hidden sm:inline">Geluid uit</span>';
+    }
+    if (soundEnabled) sfxOk();
+  }
+
+  function saveProgress(exId, data) {
+    try {
+      const store = JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+      store[exId] = { ...data, updatedAt: new Date().toISOString() };
+      localStorage.setItem('wp_infra_2024_progress', JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function loadProgress() {
+    try {
+      return JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderFeedback(el, type, title, text, norm) {
+    if (!el) return;
+    const styles = {
+      ok: 'bg-[#DCFCE7] border-[#86EFAC] text-[#14532D]',
+      err: 'bg-[#FEE2E2] border-[#FCA5A5] text-[#7F1D1D]',
+      warn: 'bg-[#FEF3C7] border-[#FCD34D] text-[#78350F]',
+      info: 'bg-[#F8FAFC] border-[#CBD5E1] text-[#1B1918]'
+    };
+    const icons = {
+      ok: '<svg class="w-5 h-5 shrink-0 text-[#15803D]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      err: '<svg class="w-5 h-5 shrink-0 text-[#B91C1C]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
+      warn: '<svg class="w-5 h-5 shrink-0 text-[#B45309]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>',
+      info: '<svg class="w-5 h-5 shrink-0 text-[#ED1A3B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/></svg>'
+    };
+    el.className = 'rounded-xl border p-3.5 transition-all ' + (styles[type] || styles.info);
+    if (type === 'err') {
+      el.classList.remove('anim-shake');
+      void el.offsetWidth;
+      el.classList.add('anim-shake');
+    }
+    el.innerHTML =
+      '<div class="flex items-start gap-2.5">' +
+        (icons[type] || icons.info) +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="font-bold text-sm leading-snug">' + escHtml(title) + '</div>' +
+          '<p class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95">' + escHtml(text) + '</p>' +
+          (norm ? '<div class="mt-2 inline-flex items-center px-2 py-0.5 rounded bg-white/75 text-[11px] font-semibold tracking-wide uppercase border border-black/10">' + escHtml(norm) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderChecklist(el, items) {
+    if (!el) return;
+    el.innerHTML = items.map((item, idx) => {
+      const done = !!item.done;
+      const active = !!item.active && !done;
+      const cls = done
+        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+        : active
+          ? 'bg-[#FFF5F6] border-[#ED1A3B] text-[#1B1918] font-semibold shadow-xs'
+          : 'bg-white border-[#E2E5EB] text-[#57534E]';
+      const badge = done
+        ? '<span class="w-6 h-6 rounded-full bg-[#15803D] text-white flex items-center justify-center shrink-0 text-xs font-bold">✓</span>'
+        : active
+          ? '<span class="w-6 h-6 rounded-full bg-[#ED1A3B] text-white flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>'
+          : '<span class="w-6 h-6 rounded-full bg-[#E5E7EB] text-[#57534E] flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>';
+      return '<li class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm transition-colors ' + cls + '">' +
+        badge +
+        '<span class="leading-snug">' + escHtml(item.label) + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  return {
+    sfxOk, sfxErr, sfxSuccess,
+    detectEmbedMode, toggleSound,
+    saveProgress, loadProgress,
+    escHtml, renderFeedback, renderChecklist
+  };
+})();
+document.addEventListener('keydown', function(e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && (e.target.classList.contains('svg-hotspot') || e.target.classList.contains('zone-target'))) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+window.MountEx3 = function(root, onComplete) {
+  const { sfxOk, sfxErr, sfxSuccess, renderFeedback, renderChecklist, saveProgress } = window.InfraApp;
+
+  // Fase A (BEI-BLS 5 stappen): 0: WV/Aanwijzing check -> 1: Vrijschakelen -> 2: Vergrendelen + bord -> 3: Duspol TEST 1 (bron) -> 4: Duspol METEN (object) -> 5: Duspol TEST 2 (bron) -> Fase B!
+  // Fase B (Productiesleuf NEN 7171-1 + KIAD): 0: Zandbed -> 1: Water -1,00m (afgedopt!) -> 2: Gas -0,80m & LS -0,60m -> 3: Gaswerende geveldoorvoer -> 4: Waarschuwingslint & beschermplaat -> Klaar!
+
+  let state = {
+    stage: 'A', // 'A' (veiligstellen) | 'B' (sleuf aanleggen) | 'DONE'
+    stepA: 0, // 0..6
+    duspolDisplay: '---',
+    duspolStatus: 'Uitgeschakeld',
+    stepB: 0, // 0..5
+    selectedBItem: null,
+    errors: 0,
+    completed: false
+  };
+
+  function reset() {
+    state = {
+      stage: 'A',
+      stepA: 0,
+      duspolDisplay: '---',
+      duspolStatus: 'Standby',
+      stepB: 0,
+      selectedBItem: null,
+      errors: 0,
+      completed: false
+    };
+    render();
+    showFb('info', 'Fase A: Veiligstellen volgens BEI-BLS (5 veiligheidsregels)', 'Voordat je aan de laagspanningsaftakking mag werken, moet je het netdeel in exact de juiste volgorde veiligstellen. Tik telkens direct op het juiste onderdeel in de schakelkast!', 'B1-K1-W3 • BEI-BLS');
+  }
+
+  function showFb(type, title, text, norm) {
+    renderFeedback(root.querySelector('#ex3-feedback'), type, title, text, norm);
+  }
+
+  function addError(title, text, norm) {
+    state.errors++;
+    sfxErr();
+    updateCounters();
+    showFb('err', title, text, norm);
+  }
+
+  function updateCounters() {
+    const errEl = root.querySelector('#ex3-errors');
+    if (errEl) errEl.textContent = String(state.errors);
+    const badge = root.querySelector('#ex3-phase-badge');
+    if (badge) {
+      badge.textContent = state.stage === 'A'
+        ? 'Deel A: Veiligstellen (' + state.stepA + '/6)'
+        : state.stage === 'B'
+          ? 'Deel B: Sleufaanleg (' + state.stepB + '/5)'
+          : 'Afgerond ✓';
+    }
+    renderChecklist(root.querySelector('#ex3-checklist'), [
+      { label: 'Aanwijzing & WV-werkplan controleren', done: state.stepA >= 1, active: state.stage === 'A' && state.stepA === 0 },
+      { label: 'Vrijschakelen & vergrendelen (hangslot)', done: state.stepA >= 3, active: state.stage === 'A' && (state.stepA === 1 || state.stepA === 2) },
+      { label: 'Spanningsloos aantonen (Test → Meet → Test)', done: state.stepA >= 6, active: state.stage === 'A' && state.stepA >= 3 && state.stepA < 6 },
+      { label: 'Zandbed & afgedopte drinkwaterbuis (-1,0 m)', done: state.stepB >= 2, active: state.stage === 'B' && state.stepB < 2 },
+      { label: 'Gas (-0,8 m), LS (-0,6 m), doorvoer & lint', done: state.completed, active: state.stage === 'B' && state.stepB >= 2 }
+    ]);
+  }
+
+  function buildSvgA() {
+    const isOff = state.stepA >= 2;
+    const isLocked = state.stepA >= 3;
+    const provenDead = state.stepA >= 6;
+
+    return `
+    <svg viewBox="0 0 840 500" class="infra-svg rounded-xl border border-[#D8DCE3] bg-[#F1F5F9]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laagspanningsverdeelkast veiligstellen volgens BEI-BLS">
+      <!-- Bovenbalk -->
+      <rect x="0" y="0" width="840" height="44" fill="#1B1918"/>
+      <text x="18" y="27" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">DEEL A — LS-STRAATVERDEELKAST VEILIGSTELLEN (BEI-BLS • 5 VEILIGHEIDSREGELS)</text>
+      <rect x="652" y="10" width="172" height="24" rx="5" fill="${provenDead ? '#15803D' : isOff ? '#D97706' : '#DC2626'}"/>
+      <text x="738" y="26" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">${provenDead ? 'VEILIGGESTELD (0 V) ✓' : isOff ? 'AFGESCHAKELD (METEN!)' : '⚡ ONDER SPANNING!'}</text>
+
+      <!-- Linkerkant: Opengewerkte LS-Verdeelkast -->
+      <rect x="24" y="62" width="468" height="416" rx="12" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+      <rect x="38" y="76" width="440" height="388" rx="8" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>
+      <text x="56" y="102" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#334155">LS-VERDEELKAST • VELD 4 (AFTAKKING HUISNR. 14)</text>
+
+      <!-- 1. Hoofdschakelaar (klikbaar) -->
+      <g class="svg-hotspot" data-act="switch" tabindex="0" role="button" aria-label="Hoofdschakelaar bedienen">
+        <rect x="56" y="122" width="184" height="156" rx="10" fill="#FFFFFF" stroke="${state.stepA === 1 ? '#ED1A3B' : '#475569'}" stroke-width="${state.stepA === 1 ? '3' : '2'}"/>
+        <text x="148" y="144" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#1B1918">HOOFDSCHAKELAAR</text>
+        <!-- Schakelaar huis -->
+        <rect x="92" y="156" width="112" height="84" rx="6" fill="#334155"/>
+        <text x="112" y="177" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#FCA5A5">I (IN)</text>
+        <text x="112" y="226" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#86EFAC">0 (UIT)</text>
+        <!-- Hendel -->
+        <rect x="148" y="${isOff ? '204' : '168'}" width="44" height="24" rx="4" fill="${isOff ? '#22C55E' : '#EF4444'}" stroke="#FFFFFF" stroke-width="2"/>
+        <text x="148" y="264" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="${isOff ? '#15803D' : '#B91C1C'}">Stand: ${isOff ? '0 — VRIJGESCHAKELD ✓' : 'I — INGESCHAKELD'}</text>
+      </g>
+
+      <!-- 2. Hangslot & Waarschuwingsbord (klikbaar) -->
+      <g class="svg-hotspot" data-act="lock" tabindex="0" role="button" aria-label="Vergrendelen met hangslot en waarschuwingsbord">
+        <rect x="260" y="122" width="200" height="156" rx="10" fill="${isLocked ? '#DCFCE7' : '#FFFFFF'}" stroke="${state.stepA === 2 ? '#ED1A3B' : isLocked ? '#15803D' : '#475569'}" stroke-width="${state.stepA === 2 ? '3' : '2'}"/>
+        <text x="360" y="144" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#1B1918">VERGRENDELING</text>
+        <!-- Hangslot icoon -->
+        <g transform="translate(335, 156)">
+          <path d="M10 22 V14 A15 15 0 0 1 40 14 V22" fill="none" stroke="${isLocked ? '#15803D' : '#64748B'}" stroke-width="5" stroke-linecap="round"/>
+          <rect x="4" y="22" width="42" height="34" rx="5" fill="${isLocked ? '#FACC15' : '#CBD5E1'}" stroke="#1B1918" stroke-width="2"/>
+          <circle cx="25" cy="39" r="4" fill="#1B1918"/>
+        </g>
+        <rect x="276" y="222" width="168" height="24" rx="4" fill="${isLocked ? '#ED1A3B' : '#E2E8F0'}"/>
+        <text x="360" y="238" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="${isLocked ? '#FFFFFF' : '#475569'}">${isLocked ? 'NIET INSCHAKELEN!' : 'Geen bord geplaatst'}</text>
+        <text x="360" y="264" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="${isLocked ? '#14532D' : '#475569'}">${isLocked ? 'Vergrendeld ✓' : 'Tik om slot te plaatsen'}</text>
+      </g>
+
+      <!-- 3. Klemmenstrook Werkobject (Meetpunt L1-L2-L3-N) -->
+      <g class="svg-hotspot" data-act="measure-object" tabindex="0" role="button" aria-label="Spanning meten op het werkobject">
+        <rect x="56" y="298" width="404" height="148" rx="10" fill="#FFFFFF" stroke="${state.stepA === 4 ? '#ED1A3B' : '#475569'}" stroke-width="${state.stepA === 4 ? '3' : '2'}"/>
+        <text x="258" y="322" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#1B1918">WERKOBJECT: KLEMMENSTROOK AFTAKKING NR. 14</text>
+        <!-- 4 Klemmen -->
+        ${[
+          ['L1', '#92400E', 100],
+          ['L2', '#1F2937', 190],
+          ['L3', '#64748B', 280],
+          ['N', '#2563EB', 370]
+        ].map(([lbl, col, cx]) => `
+          <g transform="translate(${cx}, 338)">
+            <rect x="0" y="0" width="48" height="60" rx="5" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+            <rect x="14" y="-6" width="20" height="20" rx="3" fill="${col}"/>
+            <circle cx="24" cy="34" r="10" fill="#D97706" stroke="#78350F" stroke-width="1.5"/>
+            <line x1="18" y1="34" x2="30" y2="34" stroke="#78350F" stroke-width="2"/>
+            <text x="24" y="55" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#1B1918">${lbl}</text>
+          </g>
+        `).join('')}
+        <text x="258" y="426" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="${state.stepA >= 5 ? '#15803D' : '#57534E'}">${state.stepA >= 5 ? 'Gemeten op alle fasen &amp; nul: 0,0 V ✓' : 'Tik hier om met de Duspol spanning te meten'}</text>
+      </g>
+
+      <!-- Rechterkant: Werkplan + Referentiebron + Duspol -->
+
+      <!-- 4. Werkplan & Aanwijzing WV (Stap 0) -->
+      <g class="svg-hotspot" data-act="wv-check" tabindex="0" role="button" aria-label="Aanwijzing en WV-werkplan controleren">
+        <rect x="514" y="62" width="302" height="98" rx="10" fill="${state.stepA >= 1 ? '#DCFCE7' : '#FFFFFF'}" stroke="${state.stepA === 0 ? '#ED1A3B' : state.stepA >= 1 ? '#15803D' : '#475569'}" stroke-width="${state.stepA === 0 ? '3' : '2'}"/>
+        <text x="532" y="86" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#1B1918">📋 WERKPLAN &amp; AANWIJZING (BEI-BLS)</text>
+        <text x="532" y="106" font-family="Inter,sans-serif" font-size="10.5" fill="#475569">Opdracht: Veld 4 veiligstellen (Aftakking nr. 14)</text>
+        <text x="532" y="123" font-family="Inter,sans-serif" font-size="10.5" fill="#475569">Bevoegdheid: VP / AVP LS • Akkoord WV vereist</text>
+        <rect x="532" y="132" width="266" height="20" rx="4" fill="${state.stepA >= 1 ? '#15803D' : '#FDE8EC'}"/>
+        <text x="665" y="146" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="${state.stepA >= 1 ? '#FFFFFF' : '#ED1A3B'}">${state.stepA >= 1 ? 'Aanwijzing &amp; WV-toestemming gecontroleerd ✓' : 'Tik hier om opdracht &amp; bevoegdheid te checken'}</text>
+      </g>
+
+      <!-- 5. Bekende Spanningsbron (230 V referentiepunt voor Testen-Meten-Testen) -->
+      <g class="svg-hotspot" data-act="test-ref" tabindex="0" role="button" aria-label="2-polige spanningstester testen op bekende 230 V bron">
+        <rect x="514" y="176" width="302" height="106" rx="10" fill="#FFFBEB" stroke="${(state.stepA === 3 || state.stepA === 5) ? '#ED1A3B' : '#D97706'}" stroke-width="${(state.stepA === 3 || state.stepA === 5) ? '3' : '2'}"/>
+        <text x="532" y="200" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#92400E">⚡ BEKENDE SPANNINGSBRON (230 V AC)</text>
+        <text x="532" y="218" font-family="Inter,sans-serif" font-size="10.5" fill="#78350F">Testpunt (actieve rail / testunit) voor controle Duspol</text>
+        <!-- Stopcontact / testbussen -->
+        <circle cx="566" cy="248" r="14" fill="#FFFFFF" stroke="#92400E" stroke-width="2"/>
+        <circle cx="560" cy="248" r="3" fill="#1B1918"/><circle cx="572" cy="248" r="3" fill="#1B1918"/>
+        <rect x="596" y="232" width="204" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+        <text x="698" y="252" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#92400E">Tik: Duspol testen op 230 V</text>
+      </g>
+
+      <!-- 6. 2-Polige Spanningstester (Duspol) Display -->
+      <g transform="translate(514, 298)">
+        <rect width="302" height="180" rx="12" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+        <rect x="14" y="12" width="274" height="22" rx="4" fill="#FACC15"/>
+        <text x="151" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="900" fill="#1B1918">2-POLIGE SPANNINGSTESTER (DUSPOL)</text>
+        <!-- LCD scherm -->
+        <rect x="20" y="44" width="262" height="60" rx="6" fill="#A7F3D0" stroke="#047857" stroke-width="2"/>
+        <text x="151" y="84" text-anchor="middle" font-family="monospace" font-size="30" font-weight="900" fill="#064E3B">${state.duspolDisplay}</text>
+        <!-- Testen-Meten-Testen voortgang -->
+        <text x="20" y="124" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#94A3B8">PROCEDURE: TESTEN → METEN → TESTEN</text>
+        ${[
+          ['1. Test vóór', state.stepA >= 4, 20],
+          ['2. Meet 0 V', state.stepA >= 5, 112],
+          ['3. Test ná', state.stepA >= 6, 204]
+        ].map(([lbl, ok, bx]) => `
+          <rect x="${bx}" y="134" width="84" height="30" rx="5" fill="${ok ? '#15803D' : '#334155'}" stroke="${ok ? '#4ADE80' : '#475569'}" stroke-width="1"/>
+          <text x="${bx + 42}" y="153" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#FFFFFF">${ok ? '✓ ' : ''}${lbl}</text>
+        `).join('')}
+      </g>
+    </svg>`;
+  }
+
+  function buildSvgB() {
+    const s = state.stepB;
+    return `
+    <svg viewBox="0 0 840 500" class="infra-svg rounded-xl border border-[#D8DCE3] bg-[#F8FAFC]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Productiesleuf en woninginvoer opbouwen">
+      <!-- Bovenbalk -->
+      <rect x="0" y="0" width="840" height="44" fill="#1B1918"/>
+      <text x="18" y="27" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">DEEL B — PRODUCTIESLEUF &amp; WONINGINVOER AANLEGGEN (NEN 7171-1 • KIAD • VIAG)</text>
+      <rect x="676" y="10" width="148" height="24" rx="5" fill="#15803D"/>
+      <text x="750" y="26" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">DEEL A: VEILIG ✓</text>
+
+      <!-- Achtergrond lucht & grond -->
+      <rect x="0" y="44" width="840" height="76" fill="#E0F2FE"/>
+      <!-- Woning rechts (x=575..840) -->
+      <rect x="575" y="44" width="265" height="76" fill="#B45309" opacity="0.22"/>
+      <rect x="575" y="44" width="24" height="456" fill="#64748B" stroke="#334155" stroke-width="2"/>
+      <rect x="599" y="120" width="241" height="380" fill="#E2E8F0"/>
+      <text x="720" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#1B1918">WONING &amp; METERKAST</text>
+      <text x="587" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#FFFFFF" transform="rotate(-90 587 182)">FUNDERING / GEVEL</text>
+      <!-- Meterkast binnen -->
+      <rect x="645" y="140" width="160" height="175" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+      <text x="725" y="164" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#1B1918">METERKAST</text>
+      <rect x="665" y="178" width="120" height="36" rx="4" fill="#F1F5F9" stroke="#94A3B8"/>
+      <text x="725" y="200" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#334155">HAK + Gas/Water</text>
+      <!-- Kruipruimte -->
+      <rect x="599" y="345" width="241" height="155" fill="#CBD5E1"/>
+      <text x="720" y="440" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#475569">KRUIPRUIMTE</text>
+
+      <!-- Maaiveld straat -->
+      <rect x="0" y="116" width="575" height="14" fill="#94A3B8"/>
+      <text x="290" y="110" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#334155">MAAIVELD (0,00 m)</text>
+
+      <!-- Sleuf doorsnede (x=72..575, y=130..480) -->
+      <rect x="0" y="130" width="72" height="370" fill="#E5E7EB" stroke="#CBD5E1"/>
+      <g font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#374151" text-anchor="end">
+        <text x="64" y="196">-0,30 m</text>
+        <text x="64" y="268">-0,60 m</text>
+        <text x="64" y="330">-0,80 m</text>
+        <text x="64" y="394">-1,00 m</text>
+        <text x="64" y="454">-1,15 m</text>
+      </g>
+      <rect x="72" y="130" width="503" height="370" fill="#EFE7DC" stroke="#8C6B43" stroke-width="1.5"/>
+
+      <!-- SLOT 1: Zandbed (-1,15 m) -->
+      <g class="zone-target ${s === 0 && state.selectedBItem ? 'zone-ready' : ''}" data-slot="0" tabindex="0" role="button">
+        <rect x="76" y="426" width="495" height="58" rx="4" fill="${s >= 1 ? '#FDE68A' : '#D6C7B2'}" stroke="${s === 0 ? '#ED1A3B' : '#B45309'}" stroke-width="${s === 0 ? '2.5' : '1.5'}" stroke-dasharray="${s >= 1 ? 'none' : '6 4'}"/>
+        <text x="323" y="460" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="${s >= 1 ? '#92400E' : '#57534E'}">${s >= 1 ? 'Schoon zandbed (10 cm, vrij van puin) ✓' : 'LAAG 1: Tik om sleufbodem voor te bereiden (-1,15 m)'}</text>
+      </g>
+
+      <!-- SLOT 2: Drinkwaterleiding (-1,00 m, vorstvrij) -->
+      <g class="zone-target ${s === 1 && state.selectedBItem ? 'zone-ready' : ''}" data-slot="1" tabindex="0" role="button">
+        ${s >= 2 ? `
+          <rect x="86" y="382" width="466" height="22" rx="11" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/>
+          <!-- Blauwe hygiënedop -->
+          <rect x="538" y="379" width="14" height="28" rx="4" fill="#60A5FA" stroke="#1E3A8A" stroke-width="2"/>
+          <text x="312" y="397" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">Drinkwaterleiding PE (-1,00 m, afgedopt KIAD) ✓</text>
+        ` : `
+          <rect x="86" y="374" width="464" height="38" rx="6" fill="#FFFFFF" fill-opacity="0.72" stroke="${s === 1 ? '#ED1A3B' : '#94A3B8'}" stroke-width="${s === 1 ? '2.5' : '1.5'}" stroke-dasharray="6 4"/>
+          <text x="318" y="397" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#334155">DIEPTE -1,00 m (Vorstvrije zone — NEN 7171-1)</text>
+        `}
+      </g>
+
+      <!-- SLOT 3: Gas (-0,80 m) & LS-kabel (-0,60 m) -->
+      <g class="zone-target ${s === 2 && state.selectedBItem ? 'zone-ready' : ''}" data-slot="2" tabindex="0" role="button">
+        ${s >= 3 ? `
+          <rect x="86" y="318" width="464" height="20" rx="10" fill="#FACC15" stroke="#A16207" stroke-width="2"/>
+          <text x="318" y="332" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#1B1918">Gasleiding PE (-0,80 m) ✓</text>
+          <rect x="86" y="258" width="464" height="18" rx="9" fill="#1F2937" stroke="#030712" stroke-width="2"/>
+          <text x="318" y="271" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">Laagspanningskabel VO-YMvKas (-0,60 m) ✓</text>
+        ` : `
+          <rect x="86" y="250" width="464" height="96" rx="6" fill="#FFFFFF" fill-opacity="0.72" stroke="${s === 2 ? '#ED1A3B' : '#94A3B8'}" stroke-width="${s === 2 ? '2.5' : '1.5'}" stroke-dasharray="6 4"/>
+          <text x="318" y="294" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#334155">DIEPTE -0,80 m &amp; -0,60 m (Gas &amp; Laagspanning)</text>
+          <text x="318" y="312" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#64748B">Met juiste onderlinge afstand (NEN 7171-1)</text>
+        `}
+      </g>
+
+      <!-- SLOT 4: Funderingsdoorvoer (Mantelbuis + gaswerende afdichting) -->
+      <g class="zone-target ${s === 3 && state.selectedBItem ? 'zone-ready' : ''}" data-slot="3" tabindex="0" role="button">
+        <rect x="556" y="250" width="136" height="154" rx="8" fill="${s >= 4 ? '#DCFCE7' : '#FFFFFF'}" fill-opacity="${s >= 4 ? '0.92' : '0.88'}" stroke="${s === 3 ? '#ED1A3B' : s >= 4 ? '#15803D' : '#475569'}" stroke-width="${s === 3 ? '3' : '2'}" stroke-dasharray="${s >= 4 ? 'none' : '6 4'}"/>
+        ${s >= 4 ? `
+          <!-- Invoerbocht omhoog naar meterkast -->
+          <path d="M562 328 Q630 328 655 280 L655 215" fill="none" stroke="#1B1918" stroke-width="14" stroke-linecap="round"/>
+          <path d="M562 328 Q630 328 655 280 L655 215" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+          <rect x="572" y="308" width="32" height="40" rx="4" fill="#15803D" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="624" y="378" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#14532D">Mantelbuis +</text>
+          <text x="624" y="392" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#14532D">gaswerend dicht ✓</text>
+        ` : `
+          <text x="624" y="318" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#1B1918">GEVELDOORVOER</text>
+          <text x="624" y="336" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#475569">Mantelbuis &amp;</text>
+          <text x="624" y="350" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#475569">afdichting</text>
+        `}
+      </g>
+
+      <!-- SLOT 5: Waarschuwingslint & beschermplaat (-0,30 m) -->
+      <g class="zone-target ${s === 4 && state.selectedBItem ? 'zone-ready' : ''}" data-slot="4" tabindex="0" role="button">
+        ${s >= 5 ? `
+          <rect x="86" y="182" width="485" height="22" rx="4" fill="#FACC15" stroke="#1B1918" stroke-width="1.8"/>
+          <text x="328" y="197" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="900" fill="#1B1918">⚠ LET OP! KABELS EN LEIDINGEN — WAARSCHUWINGSLINT ✓</text>
+        ` : `
+          <rect x="86" y="172" width="480" height="42" rx="6" fill="#FFFFFF" fill-opacity="0.72" stroke="${s === 4 ? '#ED1A3B' : '#94A3B8'}" stroke-width="${s === 4 ? '2.5' : '1.5'}" stroke-dasharray="6 4"/>
+          <text x="326" y="197" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#334155">LAAG -0,30 m: Kabelbescherming &amp; waarschuwingslint</text>
+        `}
+      </g>
+    </svg>`;
+  }
+
+  function handleActionA(act) {
+    if (state.stage !== 'A') return;
+    if (state.stepA === 0) {
+      if (act === 'wv-check') {
+        state.stepA = 1;
+        sfxOk();
+        showFb('ok', 'Aanwijzing & WV-werkplan gecontroleerd', 'Je bent bevoegd (VP/AVP) en het werkplan is vrijgegeven. Voer nu Regel 1 uit: schakel de hoofdschakelaar uit (Vrijschakelen).', 'BEI-BLS • Aanwijzingsbeleid');
+        render();
+      } else {
+        addError('Eerst opdracht & aanwijzing controleren!', 'Voordat je schakelt in een LS-net controleer je altijd het werkplan, je eigen aanwijzing (BEI-BLS) en de toestemming van de werkverantwoordelijke (WV). Tik op het Werkplan rechtsboven.', 'BEI-BLS • Aanwijzingsbeleid');
+      }
+      return;
+    }
+    if (state.stepA === 1) {
+      if (act === 'switch') {
+        state.stepA = 2;
+        sfxOk();
+        showFb('ok', 'Regel 1: Vrijgeschakeld (stand 0)', 'De hoofdschakelaar staat op UIT. Voer nu Regel 2 uit: voorkom dat iemand de schakelaar per ongeluk weer inschakelt!', 'BEI-BLS • Regel 1 & 2');
+        render();
+      } else if (act === 'measure-object') {
+        addError('Gevaar! Het werkobject staat nog onder spanning!', 'Schakel altijd eerst de hoofdschakelaar uit en vergrendel deze voordat je op het werkobject gaat meten.', 'BEI-BLS • Veiligstellen');
+      } else {
+        addError('Verkeerde volgorde!', 'Schakel eerst de hoofdschakelaar op 0 (UIT) voordat je vergrendelt of meet.', 'BEI-BLS • 5 Veiligheidsregels');
+      }
+      return;
+    }
+    if (state.stepA === 2) {
+      if (act === 'lock') {
+        state.stepA = 3;
+        sfxOk();
+        showFb('ok', 'Regel 2: Vergrendeld + waarschuwingsbord geplaatst', 'Nu ga je spanningsloosheid aantonen (Regel 3) met de 2-polige Duspol. Denk aan de gouden regel: TESTEN → METEN → TESTEN! Wat is je allereerste meting?', 'BEI-BLS • Regel 3');
+        render();
+      } else if (act === 'measure-object' || act === 'test-ref') {
+        addError('Eerst vergrendelen tegen wederinschakelen!', 'Plaats altijd eerst een persoonlijk hangslot en het bord "NIET INSCHAKELEN" op de hoofdschakelaar voordat je gaat meten!', 'BEI-BLS • Regel 2');
+      } else {
+        addError('Stap al uitgevoerd', 'Plaats nu het hangslot en waarschuwingsbord op de schakelaar.', 'BEI-BLS');
+      }
+      return;
+    }
+    if (state.stepA === 3) {
+      if (act === 'test-ref') {
+        state.stepA = 4;
+        state.duspolDisplay = '230 V AC';
+        sfxOk();
+        showFb('ok', 'Test 1 (vóór meting): 230 V — Duspol werkt!', 'Je hebt bewezen dat je 2-polige spanningstester correct werkt. Meet nu op het werkobject (klemmenstrook aftakking nr. 14).', 'BEI-BLS • Testen–Meten–Testen');
+        render();
+      } else if (act === 'measure-object') {
+        addError('FOUT! Eerst de Duspol testen op een bekende bron!', 'Als je meter defect is, toont hij ook 0 V terwijl er 230/400 V op staat! Test je 2-polige spanningstester ALTIJD eerst op een bekende spanningsbron (rechts in beeld).', 'BEI-BLS • Levensreddende regel');
+      } else {
+        addError('Verkeerde actie', 'Test nu de 2-polige spanningstester op de bekende 230 V bron.', 'BEI-BLS');
+      }
+      return;
+    }
+    if (state.stepA === 4) {
+      if (act === 'measure-object') {
+        state.stepA = 5;
+        state.duspolDisplay = '0.0 V';
+        sfxOk();
+        showFb('ok', 'Meting werkobject: 0,0 V op alle fasen & nul!', 'Ben je nu al klaar met aantonen van spanningsloosheid? NEE! Voer direct de laatste controle-stap van Testen–Meten–Testen uit!', 'BEI-BLS • Regel 3');
+        render();
+      } else {
+        addError('Meet nu op het werkobject', 'Je hebt de tester zojuist getest op 230 V. Tik nu op de klemmenstrook (werkobject) om 0 V te meten.', 'BEI-BLS');
+      }
+      return;
+    }
+    if (state.stepA === 5) {
+      if (act === 'test-ref') {
+        state.stepA = 6;
+        state.duspolDisplay = '230 V OK';
+        sfxOk();
+        showFb('ok', 'Test 2 (ná meting): 230 V — Spanningsloosheid aangetoond!', 'Uitstekend! De Duspol werkte vóór én ná de meting. De aftakking is veiliggesteld. Ga door naar Deel B om de productiesleuf en gevelinvoer aan te leggen!', 'BEI-BLS Behaald ✓');
+        render();
+      } else {
+        addError('Vergeet de tweede controle-test niet!', 'Test de Duspol ná de 0 V-meting ALTIJD opnieuw op de bekende 230 V bron om uit te sluiten dat de meter tijdens het meten stuk ging!', 'BEI-BLS • Testen–Meten–Testen');
+      }
+    }
+  }
+
+  const B_CHOICES = [
+    { id: 'zandbed', label: 'Schoon zandbed (10 cm) aanbrengen', slot: 0, ok: 'Goed! Een schoon, steenvrij zandbed voorkomt puntbelasting en mantelbeschadiging op kabels en leidingen.' },
+    { id: 'puinbed', label: 'Oude klinkers/puin als onderlaag gebruiken', slot: -1, err: 'Fout! Scherpe stenen of puin onder kabels en leidingen veroorzaken na verdichten beschadiging aan de leidingbekleding of kabelmantel. Gebruik altijd schoon zand!' },
+    { id: 'water_kiad', label: 'Blauwe drinkwaterbuis (afgedopt, KIAD)', slot: 1, ok: 'Correct! Drinkwater ligt vorstvrij op -1,00 m en blijft tijdens aanleg altijd afgedopt tegen vervuiling en bacteriën (KIAD).' },
+    { id: 'water_open', label: 'Blauwe drinkwaterbuis (open einden, onafgedopt)', slot: -1, err: 'Onveilig volgens KIAD! Open drinkwaterbuizen in een modderige sleuf raken verontreinigd met grondwater en bacteriën. Altijd hygiënisch afgedopt verwerken!' },
+    { id: 'gas_ls', label: 'Gasleiding (-0,80 m) & LS-kabel (-0,60 m)', slot: 2, ok: 'Netjes volgens NEN 7171-1! Gas op -0,80 m en laagspanning op -0,60 m met voldoende onderlinge afstand.' },
+    { id: 'doorvoer_gasdicht', label: 'Mantelbuis + gaswerende gevelafdichting', slot: 3, ok: 'Essentieel! De gas- en waterdichte afdichting voorkomt dat eventueel lekkend gas of grondwater via de mantelbuis de kruipruimte of meterkast binnendringt.' },
+    { id: 'doorvoer_pur', label: 'Los door het gat zonder gaswerende afdichting', slot: -1, err: 'Gevaarlijk! Een niet-gasdichte doorvoer vormt explosiegevaar (gasophoping in kruipruimte/meterkast) en vochtschade. Altijd afdichten met voorgeschreven gaswerend materiaal!' },
+    { id: 'lint', label: 'Kabelbeschermplaat & waarschuwingslint (-0,30 m)', slot: 4, ok: 'Uitstekend! Waarschuwingslint op 20–30 cm boven de kabels waarschuwt toekomstige gravers tijdig.' }
+  ];
+
+  function renderActionPanel() {
+    const panel = root.querySelector('#ex3-action-panel');
+    if (!panel) return;
+
+    if (state.stage === 'A') {
+      if (state.stepA < 6) {
+        const prompts = [
+          '1) Controleer eerst je aanwijzing en het WV-werkplan (tik rechtsboven in de tekening).',
+          '2) Voer Regel 1 uit: schakel de hoofdschakelaar op UIT (0).',
+          '3) Voer Regel 2 uit: vergrendel de schakelaar met hangslot en bord.',
+          '4) Voer Regel 3 uit (stap 1/3): test de 2-polige Duspol op de bekende 230 V bron.',
+          '5) Voer Regel 3 uit (stap 2/3): meet op het werkobject (klemmenstrook nr. 14).',
+          '6) Voer Regel 3 uit (stap 3/3): controleer de Duspol nogmaals op de bekende 230 V bron!'
+        ];
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Deel A — Actief veiligstellen</div>
+          <p class="text-xs sm:text-sm text-[#1B1918] font-semibold mb-3">${prompts[state.stepA]}</p>
+          <div class="rounded-lg bg-[#F8FAFC] border border-[#E2E5EB] p-3 text-xs text-[#475569] space-y-1">
+            <div class="font-bold text-[#1B1918]">5 Veiligheidsregels (BEI-BLS):</div>
+            <div>1. Vrijschakelen</div>
+            <div>2. Vergrendelen tegen wederinschakelen</div>
+            <div>3. Spanningsloosheid aantonen (Test–Meet–Test)</div>
+            <div>4. Aarden &amp; kortsluiten (indien voorgeschreven)</div>
+            <div>5. Afschermen naburige delen onder spanning</div>
+          </div>
+        `;
+      } else {
+        panel.innerHTML = `
+          <div class="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] p-4 text-[#14532D] anim-pop">
+            <div class="font-extrabold text-sm">Deel A geslaagd: Installatie veiliggesteld!</div>
+            <p class="text-xs mt-1">Nu het netdeel aantoonbaar spanningsloos is, mag je de productiesleuf en gevelinvoer aanleggen.</p>
+            <button type="button" id="ex3-to-b" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-[#ED1A3B] hover:bg-[#C41230] text-white font-bold text-sm cursor-pointer">Doorgaan naar Deel B: Sleuf aanleggen →</button>
+          </div>
+        `;
+        panel.querySelector('#ex3-to-b').addEventListener('click', () => {
+          state.stage = 'B';
+          sfxOk();
+          showFb('info', 'Fase B: Productiesleuf & woninginvoer opbouwen', 'Bouw de sleuf van onder naar boven op volgens NEN 7171-1 en KIAD. Tik hiernaast het juiste materiaal aan en tik daarna op de bijbehorende laag in de sleuf!', 'B1-K1-W3 • NEN 7171-1 / KIAD');
+          render();
+        });
+      }
+    } else if (state.stage === 'B') {
+      // Toon relevante keuzes rond huidige stap (inclusief valkuilen!)
+      const visible = B_CHOICES.filter(c => {
+        if (state.stepB === 0) return c.id === 'zandbed' || c.id === 'puinbed';
+        if (state.stepB === 1) return c.id === 'water_kiad' || c.id === 'water_open';
+        if (state.stepB === 2) return c.id === 'gas_ls' || c.id === 'lint';
+        if (state.stepB === 3) return c.id === 'doorvoer_gasdicht' || c.id === 'doorvoer_pur';
+        if (state.stepB === 4) return c.id === 'lint' || c.id === 'puinbed';
+        return false;
+      });
+      const stepTitles = [
+        'Stap B1 — Sleufbodem (-1,15 m) voorbereiden',
+        'Stap B2 — Drinkwaterleiding (-1,00 m) leggen',
+        'Stap B3 — Gas (-0,80 m) & LS-kabel (-0,60 m)',
+        'Stap B4 — Geveldoorvoer naar meterkast',
+        'Stap B5 — Kabelbescherming (-0,30 m)'
+      ];
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">${stepTitles[state.stepB]}</div>
+        <p class="text-xs text-[#57534E] mb-3">1) Kies het juiste materiaal (pas op voor vakfouten!). 2) Tik op de gemarkeerde laag in de sleuf.</p>
+        <div class="grid grid-cols-1 gap-2">
+          ${visible.map(c => `
+            <button type="button" data-bitem="${c.id}" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 text-xs sm:text-sm font-semibold ${state.selectedBItem === c.id ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918] text-[#1B1918]'}">
+              ${c.label}
+            </button>
+          `).join('')}
+        </div>
+      `;
+      panel.querySelectorAll('[data-bitem]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const choice = B_CHOICES.find(x => x.id === btn.dataset.bitem);
+          if (choice.slot === -1) {
+            addError('Onveilig of niet-normconform materiaal!', choice.err, 'NEN 7171-1 • KIAD / VIAG');
+            return;
+          }
+          if (choice.slot !== state.stepB) {
+            addError('Verkeerde werkvolgorde!', 'Leg eerst de kabels/leidingen op de juiste diepte aan voordat je waarschuwingslint plaatst.', 'B1-K1-W3 • Werkvolgorde');
+            return;
+          }
+          state.selectedBItem = choice.id;
+          render();
+        });
+      });
+    } else {
+      panel.innerHTML = `
+        <div class="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] p-4 text-[#14532D] anim-pop">
+          <div class="font-extrabold text-base">Veiligstellen &amp; sleufaanleg voltooid!</div>
+          <p class="text-xs sm:text-sm mt-1">Alle stappen van <strong>B1-K1-W3</strong> en <strong>BEI-BLS</strong> uitgevoerd met <strong>${state.errors} fout(en)</strong>.</p>
+          <button type="button" id="ex3-replay" class="mt-3 px-4 py-2.5 rounded-lg bg-[#1B1918] text-white text-xs sm:text-sm font-bold hover:bg-[#333] cursor-pointer">Oefening opnieuw spelen</button>
+        </div>
+      `;
+      panel.querySelector('#ex3-replay').addEventListener('click', reset);
+    }
+  }
+
+  function bindSvgEvents() {
+    const svgWrap = root.querySelector('#ex3-svg-wrap');
+    if (!svgWrap) return;
+
+    if (state.stage === 'A') {
+      svgWrap.querySelectorAll('[data-act]').forEach(el => {
+        el.addEventListener('click', () => handleActionA(el.dataset.act));
+      });
+    } else if (state.stage === 'B') {
+      svgWrap.querySelectorAll('[data-slot]').forEach(el => {
+        el.addEventListener('click', () => {
+          const slotIdx = Number(el.dataset.slot);
+          if (!state.selectedBItem) {
+            showFb('warn', 'Kies eerst een materiaal rechts', 'Selecteer eerst rechts het juiste materiaal en tik daarna op de corresponderende laag in de sleuf.', 'B1-K1-W3');
+            return;
+          }
+          const choice = B_CHOICES.find(x => x.id === state.selectedBItem);
+          if (slotIdx !== state.stepB) {
+            addError('Verkeerde diepte of volgorde!', 'Bouw de productiesleuf netjes van onder naar boven op en let op de verplichte liggingsdieptes uit NEN 7171-1.', 'NEN 7171-1');
+            return;
+          }
+          state.stepB++;
+          state.selectedBItem = null;
+          if (state.stepB >= 5) {
+            state.stage = 'DONE';
+            state.completed = true;
+            sfxSuccess();
+            saveProgress('ex3', { completed: true, errors: state.errors });
+            showFb('ok', 'Oefening 3 voltooid! Sleuf & gevelinvoer normconform aangelegd', choice.ok + ' Aantal fouten: ' + state.errors + '.', 'B1-K1-W3 Behaald ✓');
+            render();
+            if (onComplete) onComplete({ id: 'ex3', errors: state.errors });
+          } else {
+            sfxOk();
+            showFb('ok', choice.label + ' aangebracht', choice.ok, 'B1-K1-W3 • NEN 7171-1');
+            render();
+          }
+        });
+      });
+    }
+  }
+
+  function render() {
+    const svgWrap = root.querySelector('#ex3-svg-wrap');
+    if (svgWrap) {
+      svgWrap.innerHTML = state.stage === 'A' ? buildSvgA() : buildSvgB();
+      bindSvgEvents();
+    }
+    updateCounters();
+    renderActionPanel();
+  }
+
+  root.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-3 sm:p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FDE8EC] text-[#ED1A3B] text-xs font-bold">B1-K1-W3 • Gevorderd</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#1B1918] mt-0.5">3. Veiligstellen &amp; leidingen aanleggen in de sleuf</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="ex3-phase-badge" class="px-2.5 py-1 rounded-lg bg-[#1B1918] text-white text-xs font-bold">Deel A</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">Fouten: <span id="ex3-errors" class="text-[#ED1A3B]">0</span></span>
+              <button type="button" id="ex3-reset" class="px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">Opnieuw</button>
+            </div>
+          </div>
+          <div id="ex3-svg-wrap"></div>
+        </div>
+        <div id="ex3-feedback"></div>
+      </div>
+      <div class="lg:col-span-4 space-y-3">
+        <div id="ex3-action-panel" class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs"></div>
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#57534E] mb-2.5">Voortgangschecklist</div>
+          <ul id="ex3-checklist" class="space-y-2"></ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#ex3-reset').addEventListener('click', reset);
+  reset();
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  window.InfraApp.detectEmbedMode();
+  var soundBtn = document.getElementById('sound-toggle-btn');
+  if (soundBtn) soundBtn.addEventListener('click', function() { window.InfraApp.toggleSound(soundBtn); });
+  window.MountEx3(document.getElementById('exercise-root'));
+});
+  </script>
+</body>
+</html>

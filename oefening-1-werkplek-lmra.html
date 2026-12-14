@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oefening 1: Werkplek inrichten & LMRA langs de weg — MBO College Westpoort</title>
+  <meta name="description" content="Selecteer de juiste PBM’s, plaats verkeersafzettingen en materiaalopslag in de straat, spreek een collega aan op veiligheid en meld aan bij de WV." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23ED1A3B'/%3E%3Cpath d='M8 11 L13.5 29 L20 16 L26.5 29 L32 11' fill='none' stroke='%23FFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            westpoort: { red: '#ED1A3B', dark: '#1B1918', bg: '#F4F5F7' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+:root {
+  --wp-red: #ED1A3B;
+  --wp-red-dark: #C41230;
+  --wp-red-soft: #FDE8EC;
+  --wp-ink: #1B1918;
+  --wp-ink-muted: #57534E;
+  --wp-bg: #F4F5F7;
+  --wp-surface: #FFFFFF;
+  --wp-border: #E2E5EB;
+  --wp-ok: #15803D;
+  --wp-ok-bg: #DCFCE7;
+  --wp-err: #B91C1C;
+  --wp-err-bg: #FEE2E2;
+  --wp-warn: #B45309;
+  --wp-warn-bg: #FEF3C7;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--wp-bg);
+  color: var(--wp-ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.westpoort-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+/* Embed / Canvas iframe mode */
+body.embed-mode .hide-in-embed {
+  display: none !important;
+}
+body.embed-mode .embed-compact-pad {
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.75rem !important;
+}
+body.embed-mode .embed-header {
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+/* Interactive SVG polish */
+.infra-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.svg-hotspot {
+  cursor: pointer;
+  transition: filter 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+.svg-hotspot:hover {
+  filter: brightness(1.06) drop-shadow(0 2px 6px rgba(27,25,24,0.18));
+}
+.svg-hotspot:focus-visible {
+  outline: 3px solid var(--wp-red);
+  outline-offset: 2px;
+}
+
+.zone-target {
+  cursor: pointer;
+  transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+.zone-target.zone-ready {
+  animation: pulseZone 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseZone {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.45; }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.anim-shake {
+  animation: shakeX 0.36s ease;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.anim-pop {
+  animation: popIn 0.24s ease-out forwards;
+}
+
+/* Large tablet-friendly action chips */
+.tool-btn {
+  min-height: 48px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+.tool-btn.selected {
+  border-color: var(--wp-red) !important;
+  background-color: var(--wp-red-soft) !important;
+  color: var(--wp-ink) !important;
+  box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.25);
+}
+.tool-btn.done {
+  border-color: #86EFAC !important;
+  background-color: #F0FDF4 !important;
+  color: #166534 !important;
+  opacity: 0.78;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #ECEEF2; }
+::-webkit-scrollbar-thumb { background: #C2C7D0; border-radius: 999px; }
+
+/* Print styling: print ONLY the certificate cleanly */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #FFFFFF !important; }
+  .no-print { display: none !important; }
+  #certificate-print-area {
+    display: block !important;
+    box-shadow: none !important;
+    border: 3px solid #1B1918 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    page-break-inside: avoid;
+  }
+  input.cert-name-input {
+    border: none !important;
+    border-bottom: 2px solid #1B1918 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#1B1918] min-h-screen flex flex-col">
+  <script>
+    (function(){
+      var p = new URLSearchParams(window.location.search);
+      var emb = p.get('embed') === 'true' || p.get('embed') === '1';
+      var ifr = false;
+      try { ifr = window.self !== window.top; } catch(e) { ifr = true; }
+      if (emb || ifr) document.body.classList.add('embed-mode');
+    })();
+  </script>
+
+  <!-- Compacte Westpoort Header (vergrendeld op 1 oefening, geen navigatie naar andere oefeningen) -->
+  <header class="no-print bg-white border-b border-[#E2E5EB] sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 embed-header flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 48" class="westpoort-logo" role="img" aria-label="MBO College Westpoort - ROC van Amsterdam">
+  <!-- Architectural Westpoort emblem -->
+  <g transform="translate(2, 4)">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="#ED1A3B"/>
+    <!-- Stylized W / infra conduit gateway -->
+    <path d="M8 11 L13.5 29 L20 16 L26.5 29 L32 11" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="8" y1="34" x2="32" y2="34" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  <!-- Crisp institutional wordmark -->
+  <text x="52" y="22" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" fill="#1B1918" letter-spacing="-0.02em">MBO College Westpoort</text>
+  <text x="52" y="38" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#ED1A3B" letter-spacing="0.06em">ROC VAN AMSTERDAM • INFRATECHNIEK</text>
+</svg>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-md bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">KD 23404 • B1-K1-W1</span>
+        <button type="button" id="sound-toggle-btn" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <span class="hidden sm:inline">Geluid aan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 embed-compact-pad">
+    <h1 class="sr-only">Oefening 1: Werkplek inrichten & LMRA langs de weg</h1>
+    <div id="exercise-root"></div>
+  </main>
+
+  <footer class="no-print hide-in-embed bg-white border-t border-[#E2E5EB] mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
+      <div><strong>MBO College Westpoort</strong> (ROC van Amsterdam) — Kwalificatiedossier Infratechniek (Crebonr. 23404, 2024)</div>
+      <div>Oefening 1 van 6 • B1-K1-W1 (Basis)</div>
+    </div>
+  </footer>
+
+  <script>
+// === MBO College Westpoort Infra Runtime ===
+window.InfraApp = (function() {
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.07) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    } catch (_) {}
+  }
+
+  function sfxOk() {
+    playTone(523.25, 0, 0.12, 'triangle', 0.07);
+    playTone(659.25, 0.09, 0.16, 'triangle', 0.07);
+  }
+
+  function sfxErr() {
+    playTone(190, 0, 0.12, 'sawtooth', 0.055);
+    playTone(145, 0.10, 0.16, 'sawtooth', 0.055);
+  }
+
+  function sfxSuccess() {
+    playTone(523.25, 0, 0.13, 'triangle', 0.08);
+    playTone(659.25, 0.11, 0.13, 'triangle', 0.08);
+    playTone(783.99, 0.22, 0.15, 'triangle', 0.08);
+    playTone(1046.5, 0.34, 0.28, 'triangle', 0.09);
+  }
+
+  function detectEmbedMode() {
+    const params = new URLSearchParams(window.location.search);
+    const paramEmbed = params.get('embed') === 'true' || params.get('embed') === '1';
+    let inIframe = false;
+    try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+    if (paramEmbed || inIframe) {
+      document.body.classList.add('embed-mode');
+      return true;
+    }
+    return false;
+  }
+
+  function toggleSound(btn) {
+    soundEnabled = !soundEnabled;
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(soundEnabled));
+      btn.innerHTML = soundEnabled
+        ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg><span class="hidden sm:inline">Geluid aan</span>'
+        : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span class="hidden sm:inline">Geluid uit</span>';
+    }
+    if (soundEnabled) sfxOk();
+  }
+
+  function saveProgress(exId, data) {
+    try {
+      const store = JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+      store[exId] = { ...data, updatedAt: new Date().toISOString() };
+      localStorage.setItem('wp_infra_2024_progress', JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function loadProgress() {
+    try {
+      return JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderFeedback(el, type, title, text, norm) {
+    if (!el) return;
+    const styles = {
+      ok: 'bg-[#DCFCE7] border-[#86EFAC] text-[#14532D]',
+      err: 'bg-[#FEE2E2] border-[#FCA5A5] text-[#7F1D1D]',
+      warn: 'bg-[#FEF3C7] border-[#FCD34D] text-[#78350F]',
+      info: 'bg-[#F8FAFC] border-[#CBD5E1] text-[#1B1918]'
+    };
+    const icons = {
+      ok: '<svg class="w-5 h-5 shrink-0 text-[#15803D]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      err: '<svg class="w-5 h-5 shrink-0 text-[#B91C1C]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
+      warn: '<svg class="w-5 h-5 shrink-0 text-[#B45309]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>',
+      info: '<svg class="w-5 h-5 shrink-0 text-[#ED1A3B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/></svg>'
+    };
+    el.className = 'rounded-xl border p-3.5 transition-all ' + (styles[type] || styles.info);
+    if (type === 'err') {
+      el.classList.remove('anim-shake');
+      void el.offsetWidth;
+      el.classList.add('anim-shake');
+    }
+    el.innerHTML =
+      '<div class="flex items-start gap-2.5">' +
+        (icons[type] || icons.info) +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="font-bold text-sm leading-snug">' + escHtml(title) + '</div>' +
+          '<p class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95">' + escHtml(text) + '</p>' +
+          (norm ? '<div class="mt-2 inline-flex items-center px-2 py-0.5 rounded bg-white/75 text-[11px] font-semibold tracking-wide uppercase border border-black/10">' + escHtml(norm) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderChecklist(el, items) {
+    if (!el) return;
+    el.innerHTML = items.map((item, idx) => {
+      const done = !!item.done;
+      const active = !!item.active && !done;
+      const cls = done
+        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+        : active
+          ? 'bg-[#FFF5F6] border-[#ED1A3B] text-[#1B1918] font-semibold shadow-xs'
+          : 'bg-white border-[#E2E5EB] text-[#57534E]';
+      const badge = done
+        ? '<span class="w-6 h-6 rounded-full bg-[#15803D] text-white flex items-center justify-center shrink-0 text-xs font-bold">✓</span>'
+        : active
+          ? '<span class="w-6 h-6 rounded-full bg-[#ED1A3B] text-white flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>'
+          : '<span class="w-6 h-6 rounded-full bg-[#E5E7EB] text-[#57534E] flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>';
+      return '<li class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm transition-colors ' + cls + '">' +
+        badge +
+        '<span class="leading-snug">' + escHtml(item.label) + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  return {
+    sfxOk, sfxErr, sfxSuccess,
+    detectEmbedMode, toggleSound,
+    saveProgress, loadProgress,
+    escHtml, renderFeedback, renderChecklist
+  };
+})();
+document.addEventListener('keydown', function(e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && (e.target.classList.contains('svg-hotspot') || e.target.classList.contains('zone-target'))) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+window.MountEx1 = function(root, onComplete) {
+  const { sfxOk, sfxErr, sfxSuccess, renderFeedback, renderChecklist, saveProgress } = window.InfraApp;
+
+  const PBM_ITEMS = [
+    { id: 'helm', label: 'Veiligheidshelm (EN 397)', req: true, desc: 'Beschermt tegen vallend materiaal en stoten in de sleuf.' },
+    { id: 'hesje', label: 'Signalisatiehesje kl. 2/3', req: true, desc: 'Verplichte zichtbaarheid langs de openbare weg (CROW 96b).' },
+    { id: 's3', label: 'Veiligheidsschoenen S3', req: true, desc: 'Stalen/composiet neus én anti-perforatiezool tegen scherp puin.' },
+    { id: 'handschoenen', label: 'Werkhandschoenen', req: true, desc: 'Beschermt handen tegen scherpe klinkers, kabelmantels en grond.' },
+    { id: 'sneakers', label: 'Gewone sneakers', req: false, err: 'Ongeschikt! Gewone sportschoenen bieden geen teenbescherming en geen anti-perforatiezool. Langs de weg en in sleuven zijn S3-veiligheidsschoenen verplicht (VCA).' },
+    { id: 'kortebroek', label: 'Korte werkbroek', req: false, err: 'Onveilig! In de infratechniek draag je een lange (vlamvertragende/signalisatie-)werkbroek tegen schaafwonden, brandnetels, scherpe randen en vlamboogrisico.' }
+  ];
+
+  const TRAFFIC_ITEMS = [
+    { id: 'j16', label: 'Bord J16 + voorwaarschuwing', target: 'A', ok: 'Goed geplaatst! Bord J16 waarschuwt naderend verkeer ruim vóór het werkvak aan de stroomopwaartse zijde (CROW 96b).', wrong: 'Verkeerde zone voor bord J16! Een voorwaarschuwingsbord plaats je vóór het werkvak aan de kant van het naderende verkeer (Zone A).' },
+    { id: 'schrikhek', label: 'Schrikhekken + geleidebakens', target: 'B', ok: 'Uitstekend! De rood-witte schrikhekken en bakens vormen een duidelijke fysieke afscheiding tussen verkeer en het werkvak.', wrong: 'Onjuiste plek! Schrikhekken en geleidebakens horen direct langs de verkeerszijde van het werkvak om verkeer en monteurs te scheiden (Zone B).' },
+    { id: 'voetpad', label: 'Voetgangerspad + afzetlint', target: 'C', ok: 'Netjes! Omwonenden, ouderen en kinderwagens kunnen nu veilig en barrièrevrij langs de gevels lopen.', wrong: 'Kijk naar de looproute van bewoners! Het veilige voetgangerspad richt je in aan de gevelzijde van de stoep (Zone C).' },
+    { id: 'opslag', label: 'Materiaalopslag (tegels & haspel)', target: 'D', ok: 'Prima! De opslag staat geordend op een veilige plek, ruim vrij van de rijbaan én minstens 60 cm vrij van de sleufrand.', wrong: 'Gevaarlijke opslaglocatie! Plaats materiaal nooit op de rijbaan, in het voetpad of vlak op de sleufrand (instortingsgevaar!). Kies het aangewezen opslagvak (Zone D).' }
+  ];
+
+  let state = {
+    phase: 1, // 1: PBM, 2: Verkeer & Opslag, 3: Collega aanspreken, 4: LMRA & WV, 5: Done
+    pbmDone: {},
+    placed: {}, // A, B, C, D -> true
+    selectedItem: null,
+    keesFixed: false,
+    keesModalOpen: false,
+    lmraChecks: { klic: false, pbm: false, afzetting: false, omgeving: false },
+    errors: 0,
+    completed: false
+  };
+
+  function reset() {
+    state = {
+      phase: 1,
+      pbmDone: {},
+      placed: {},
+      selectedItem: null,
+      keesFixed: false,
+      keesModalOpen: false,
+      lmraChecks: { klic: false, pbm: false, afzetting: false, omgeving: false },
+      errors: 0,
+      completed: false
+    };
+    render();
+    showFb('info', 'Opdracht: Werkplek inrichten & LMRA', 'Je gaat een laagspannings- en datakabel aanleggen aan de Hoofdstraat (50 km/u). Begin met Stap 1: selecteer de 4 verplichte PBM’s voordat je de straat op gaat.', 'B1-K1-W1 • VCA / CROW 96b');
+  }
+
+  function showFb(type, title, text, norm) {
+    renderFeedback(root.querySelector('#ex1-feedback'), type, title, text, norm);
+  }
+
+  function addError(title, text, norm) {
+    state.errors++;
+    sfxErr();
+    updateCounters();
+    showFb('err', title, text, norm);
+  }
+
+  function updateCounters() {
+    const errEl = root.querySelector('#ex1-errors');
+    if (errEl) errEl.textContent = String(state.errors);
+    const stepEl = root.querySelector('#ex1-phase-badge');
+    if (stepEl) {
+      const labels = { 1: 'Fase 1/4: PBM’s', 2: 'Fase 2/4: Verkeersafzetting', 3: 'Fase 3/4: Collega aanspreken', 4: 'Fase 4/4: LMRA & WV-melding', 5: 'Afgerond ✓' };
+      stepEl.textContent = labels[state.phase] || '';
+    }
+    const pbmCount = Object.keys(state.pbmDone).length;
+    const placedCount = Object.keys(state.placed).length;
+    renderChecklist(root.querySelector('#ex1-checklist'), [
+      { label: 'Verplichte PBM’s aantrekken (' + pbmCount + '/4)', done: pbmCount === 4, active: state.phase === 1 },
+      { label: 'Verkeersafzetting & opslag plaatsen (' + placedCount + '/4)', done: placedCount === 4, active: state.phase === 2 },
+      { label: 'Onveilige situatie collega corrigeren', done: state.keesFixed, active: state.phase === 3 },
+      { label: 'LMRA afvinken & aanmelden bij WV', done: state.completed, active: state.phase === 4 }
+    ]);
+  }
+
+  function buildSvg() {
+    const zA = !!state.placed.A;
+    const zB = !!state.placed.B;
+    const zC = !!state.placed.C;
+    const zD = !!state.placed.D;
+    const p2 = state.phase === 2 && state.selectedItem !== null;
+    const p3 = state.phase === 3 && !state.keesFixed;
+
+    return `
+    <svg viewBox="0 0 840 500" class="infra-svg rounded-xl border border-[#D8DCE3] bg-[#EAECEF]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Straatbeeld werklocatie Hoofdstraat">
+      <defs>
+        <pattern id="ex1-tiles" width="24" height="24" patternUnits="userSpaceOnUse">
+          <rect width="24" height="24" fill="#D5D8DE"/>
+          <path d="M24 0H0V24" fill="none" stroke="#C2C6CE" stroke-width="1"/>
+        </pattern>
+        <pattern id="ex1-bike" width="16" height="10" patternUnits="userSpaceOnUse">
+          <rect width="16" height="10" fill="#BC5A49"/>
+          <path d="M0 10H16M8 0V10" stroke="#A64C3C" stroke-width="0.9"/>
+        </pattern>
+        <pattern id="ex1-stripe" width="20" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="10" height="12" fill="#ED1A3B"/>
+          <rect x="10" width="10" height="12" fill="#FFFFFF"/>
+        </pattern>
+        <pattern id="ex1-earth" width="18" height="18" patternUnits="userSpaceOnUse">
+          <rect width="18" height="18" fill="#7A5A3E"/>
+          <circle cx="5" cy="6" r="1.4" fill="#5D422B"/>
+          <circle cx="13" cy="13" r="1.6" fill="#684B32"/>
+          <circle cx="12" cy="4" r="1" fill="#8E6C4D"/>
+        </pattern>
+      </defs>
+
+      <!-- 1. Woninggevels & voortuinen (bovenaan y=0..102) -->
+      <rect x="0" y="0" width="840" height="72" fill="#9E5643"/>
+      <!-- Baksteen gevels -->
+      <rect x="18" y="8" width="250" height="62" fill="#A95F4B" stroke="#7D4131" stroke-width="1.5"/>
+      <rect x="292" y="8" width="250" height="62" fill="#B56852" stroke="#7D4131" stroke-width="1.5"/>
+      <rect x="566" y="8" width="256" height="62" fill="#A55B47" stroke="#7D4131" stroke-width="1.5"/>
+      <!-- Ramen en deuren -->
+      <g fill="#DDE8F0" stroke="#F8FAFC" stroke-width="2">
+        <rect x="38" y="20" width="44" height="30" rx="2"/><rect x="100" y="20" width="44" height="30" rx="2"/>
+        <rect x="312" y="20" width="44" height="30" rx="2"/><rect x="374" y="20" width="44" height="30" rx="2"/>
+        <rect x="588" y="20" width="44" height="30" rx="2"/><rect x="650" y="20" width="44" height="30" rx="2"/>
+      </g>
+      <g fill="#2C3E50" stroke="#F8FAFC" stroke-width="1.5">
+        <rect x="200" y="22" width="28" height="48" rx="2"/>
+        <rect x="476" y="22" width="28" height="48" rx="2"/>
+        <rect x="752" y="22" width="28" height="48" rx="2"/>
+      </g>
+      <!-- Huisnummers -->
+      <g font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">
+        <rect x="160" y="24" width="28" height="18" rx="3" fill="#1B1918"/><text x="174" y="37" text-anchor="middle">12</text>
+        <rect x="436" y="24" width="28" height="18" rx="3" fill="#1B1918"/><text x="450" y="37" text-anchor="middle">14</text>
+        <rect x="712" y="24" width="28" height="18" rx="3" fill="#1B1918"/><text x="726" y="37" text-anchor="middle">16</text>
+      </g>
+      <!-- Voortuinstrook -->
+      <rect x="0" y="72" width="840" height="30" fill="#7CA365"/>
+      <line x1="0" y1="102" x2="840" y2="102" stroke="#5D7D4B" stroke-width="2"/>
+      <rect x="196" y="72" width="36" height="30" fill="#B9BEC7"/>
+      <rect x="472" y="72" width="36" height="30" fill="#B9BEC7"/>
+      <rect x="748" y="72" width="36" height="30" fill="#B9BEC7"/>
+
+      <!-- 2. Trottoir / Stoep (y=102..218) -->
+      <rect x="0" y="102" width="840" height="116" fill="url(#ex1-tiles)"/>
+      <rect x="0" y="213" width="840" height="6" fill="#AEB3BC"/>
+      <rect x="14" y="110" width="96" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
+      <text x="62" y="125" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#1B1918">TROTTOIR</text>
+
+      <!-- 3. Fietspad (y=219..274) -->
+      <rect x="0" y="219" width="840" height="55" fill="url(#ex1-bike)"/>
+      <line x1="0" y1="274" x2="840" y2="274" stroke="#E5E7EB" stroke-width="3"/>
+      <rect x="14" y="235" width="96" height="22" rx="4" fill="#1B1918" fill-opacity="0.72"/>
+      <text x="62" y="250" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">FIETSPAD</text>
+
+      <!-- 4. Rijbaan (y=276..430) -->
+      <rect x="0" y="276" width="840" height="154" fill="#474C54"/>
+      <line x1="0" y1="353" x2="840" y2="353" stroke="#F3F4F6" stroke-width="3" stroke-dasharray="28 20"/>
+      <!-- Richtingspijl verkeer -->
+      <g opacity="0.88">
+        <path d="M58 395 L155 395 M140 383 L158 395 L140 407" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="172" y="382" width="165" height="24" rx="5" fill="#1B1918" fill-opacity="0.78"/>
+        <text x="254" y="398" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">RIJBAAN • 50 KM/U →</text>
+      </g>
+
+      <!-- 5. Werkvak / Kabelsleuf (op stoep/rand fietspad) -->
+      <g id="ex1-trench-group" class="${p2 ? 'svg-hotspot' : ''}" data-zone="SLEUFRAND">
+        <rect x="260" y="164" width="235" height="68" rx="6" fill="url(#ex1-earth)" stroke="#4A3522" stroke-width="2.5"/>
+        <rect x="272" y="176" width="211" height="44" rx="4" fill="#5A402A" stroke="#3B2919" stroke-width="1.5"/>
+        <rect x="284" y="187" width="187" height="22" rx="4" fill="#1B1918" fill-opacity="0.82"/>
+        <text x="377" y="202" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#FDE68A">OPEN KABELSLEUF (1,0 m)</text>
+      </g>
+
+      <!-- 6. Bedrijfswagen (servicebus) rechts op parkeer/rijstrook -->
+      <g transform="translate(605, 290)">
+        <rect x="0" y="6" width="182" height="50" rx="10" fill="#FFFFFF" stroke="#1B1918" stroke-width="2"/>
+        <rect x="0" y="6" width="124" height="50" rx="8" fill="#F8FAFC" stroke="#1B1918" stroke-width="2"/>
+        <rect x="130" y="13" width="38" height="36" rx="5" fill="#93C5FD" stroke="#1B1918" stroke-width="1.5"/>
+        <!-- Rood Westpoort/Infra streep -->
+        <rect x="4" y="42" width="118" height="8" fill="#ED1A3B"/>
+        <text x="64" y="28" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#1B1918">INFRA SERVICE</text>
+        <!-- Zwaailicht -->
+        <circle cx="115" cy="18" r="6" fill="#F59E0B" stroke="#92400E" stroke-width="1.5"/>
+        <circle cx="115" cy="18" r="10" fill="#F59E0B" opacity="0.28"/>
+      </g>
+
+      <!-- === ZONES VOOR VERKEERSAFZETTING & OPSLAG (A, B, C, D) === -->
+
+      <!-- ZONE A: Voorwaarschuwing (rijbaan links) -->
+      <g class="zone-target ${p2 && !zA ? 'zone-ready' : ''}" data-zone="A" tabindex="0" role="button" aria-label="Zone A voorwaarschuwing rijbaan">
+        <rect x="34" y="286" width="166" height="56" rx="8"
+          fill="${zA ? '#DCFCE7' : (p2 ? '#FEF3C7' : '#FFFFFF')}"
+          fill-opacity="${zA ? '0.92' : '0.82'}"
+          stroke="${zA ? '#15803D' : (p2 ? '#ED1A3B' : '#64748B')}"
+          stroke-width="${p2 && !zA ? '3' : '2'}" stroke-dasharray="${zA ? 'none' : '6 4'}"/>
+        ${zA ? `
+          <!-- Geplaatst Bord J16 -->
+          <polygon points="72,293 96,334 48,334" fill="#FFFFFF" stroke="#ED1A3B" stroke-width="4" stroke-linejoin="round"/>
+          <text x="72" y="328" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="900" fill="#1B1918">!</text>
+          <text x="144" y="311" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#14532D">Bord J16 ✓</text>
+          <text x="144" y="327" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#166534">Voorwaarschuwing</text>
+        ` : `
+          <text x="117" y="311" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#1B1918">ZONE A</text>
+          <text x="117" y="327" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#4B5563">Rijbaan (voor werkvak)</text>
+        `}
+      </g>
+
+      <!-- ZONE B: Afscheiding werkvak / verkeer -->
+      <g class="zone-target ${p2 && !zB ? 'zone-ready' : ''}" data-zone="B" tabindex="0" role="button" aria-label="Zone B langs verkeerszijde werkvak">
+        <rect x="242" y="246" width="290" height="44" rx="8"
+          fill="${zB ? '#DCFCE7' : (p2 ? '#FEF3C7' : '#FFFFFF')}"
+          fill-opacity="${zB ? '0.94' : '0.84'}"
+          stroke="${zB ? '#15803D' : (p2 ? '#ED1A3B' : '#64748B')}"
+          stroke-width="${p2 && !zB ? '3' : '2'}" stroke-dasharray="${zB ? 'none' : '6 4'}"/>
+        ${zB ? `
+          <rect x="254" y="253" width="266" height="12" rx="3" fill="url(#ex1-stripe)" stroke="#1B1918" stroke-width="1.2"/>
+          <text x="387" y="282" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#14532D">Schrikhekken + geleidebakens ✓</text>
+        ` : `
+          <text x="387" y="266" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#1B1918">ZONE B</text>
+          <text x="387" y="281" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#4B5563">Scheiding werkvak / verkeer</text>
+        `}
+      </g>
+
+      <!-- ZONE C: Voetgangerspad langs gevels -->
+      <g class="zone-target ${p2 && !zC ? 'zone-ready' : ''}" data-zone="C" tabindex="0" role="button" aria-label="Zone C voetgangerszone langs gevels">
+        <rect x="135" y="108" width="380" height="46" rx="8"
+          fill="${zC ? '#DCFCE7' : (p2 ? '#FEF3C7' : '#FFFFFF')}"
+          fill-opacity="${zC ? '0.94' : '0.84'}"
+          stroke="${zC ? '#15803D' : (p2 ? '#ED1A3B' : '#64748B')}"
+          stroke-width="${p2 && !zC ? '3' : '2'}" stroke-dasharray="${zC ? 'none' : '6 4'}"/>
+        ${zC ? `
+          <line x1="145" y1="148" x2="505" y2="148" stroke="#ED1A3B" stroke-width="3" stroke-dasharray="10 6"/>
+          <text x="325" y="128" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#14532D">Veilig voetgangerspad (min. 1,2 m vrij) ✓</text>
+          <text x="325" y="142" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#166534">← Vrije doorloop bewoners →</text>
+        ` : `
+          <text x="325" y="128" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#1B1918">ZONE C</text>
+          <text x="325" y="144" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#4B5563">Stoep langs woningen</text>
+        `}
+      </g>
+
+      <!-- ZONE D: Materiaalopslag -->
+      <g class="zone-target ${p2 && !zD ? 'zone-ready' : ''}" data-zone="D" tabindex="0" role="button" aria-label="Zone D materiaalopslag">
+        <rect x="575" y="114" width="235" height="86" rx="8"
+          fill="${zD ? '#DCFCE7' : (p2 ? '#FEF3C7' : '#FFFFFF')}"
+          fill-opacity="${zD ? '0.94' : '0.84'}"
+          stroke="${zD ? '#15803D' : (p2 ? '#ED1A3B' : '#64748B')}"
+          stroke-width="${p2 && !zD ? '3' : '2'}" stroke-dasharray="${zD ? 'none' : '6 4'}"/>
+        ${zD ? `
+          <!-- Netjes gestapelde tegels & kabelhaspel -->
+          <rect x="595" y="126" width="52" height="34" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="1.5"/>
+          <line x1="595" y1="137" x2="647" y2="137" stroke="#334155" stroke-width="1"/>
+          <line x1="595" y1="149" x2="647" y2="149" stroke="#334155" stroke-width="1"/>
+          <circle cx="685" cy="143" r="18" fill="#D97706" stroke="#78350F" stroke-width="2"/>
+          <circle cx="685" cy="143" r="7" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>
+          <text x="752" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#14532D">Opslag ✓</text>
+          <text x="692" y="186" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#166534">Vrij van sleufrand &amp; rijbaan</text>
+        ` : `
+          <text x="692" y="152" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#1B1918">ZONE D</text>
+          <text x="692" y="169" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#4B5563">Afgebakend vak op stoep/berm</text>
+        `}
+      </g>
+
+      <!-- 7. Collega Kees bij de sleufrand -->
+      <g id="ex1-kees" class="${p3 ? 'svg-hotspot' : ''}" transform="translate(508, 166)" tabindex="0" role="button" aria-label="Collega Kees controleren">
+        ${p3 ? '<circle cx="20" cy="24" r="30" fill="#ED1A3B" fill-opacity="0.18" stroke="#ED1A3B" stroke-width="2.5" stroke-dasharray="5 3"/>' : ''}
+        <!-- Lichaam (hesje) -->
+        <rect x="8" y="24" width="24" height="24" rx="6" fill="#FACC15" stroke="#1B1918" stroke-width="1.6"/>
+        <line x1="8" y1="33" x2="32" y2="33" stroke="#FFFFFF" stroke-width="3"/>
+        <line x1="8" y1="41" x2="32" y2="41" stroke="#FFFFFF" stroke-width="3"/>
+        <!-- Hoofd -->
+        <circle cx="20" cy="14" r="9.5" fill="#F3C6A5" stroke="#1B1918" stroke-width="1.5"/>
+        ${state.keesFixed ? `
+          <!-- Helm op! -->
+          <path d="M10 13 C10 5, 30 5, 30 13 Z" fill="#FFFFFF" stroke="#1B1918" stroke-width="1.5"/>
+          <rect x="8" y="11" width="24" height="3" rx="1" fill="#ED1A3B"/>
+          <rect x="-12" y="52" width="66" height="18" rx="4" fill="#DCFCE7" stroke="#15803D" stroke-width="1"/>
+          <text x="21" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#14532D">Kees: OK ✓</text>
+        ` : `
+          <!-- Geen helm op! -->
+          <path d="M12 10 Q20 4 28 10" fill="none" stroke="#5C4033" stroke-width="3" stroke-linecap="round"/>
+          <rect x="-18" y="52" width="76" height="18" rx="4" fill="${p3 ? '#FEE2E2' : '#1B1918'}" stroke="${p3 ? '#B91C1C' : '#1B1918'}" stroke-width="1"/>
+          <text x="20" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="${p3 ? '#991B1B' : '#FFFFFF'}">Collega Kees</text>
+        `}
+      </g>
+
+      <!-- 8. Onderbalk: Live PBM-status & WV-status -->
+      <rect x="0" y="432" width="840" height="68" fill="#1B1918"/>
+      <text x="20" y="454" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#A8A29E" letter-spacing="0.06em">JOUW PBM-STATUS</text>
+      ${['helm','hesje','s3','handschoenen'].map((id, idx) => {
+        const ok = !!state.pbmDone[id];
+        const names = { helm: 'Helm EN397', hesje: 'Hesje kl.2/3', s3: 'Schoenen S3', handschoenen: 'Handschoenen' };
+        const x = 20 + idx * 145;
+        return `
+          <g transform="translate(${x}, 462)">
+            <rect width="134" height="26" rx="6" fill="${ok ? '#15803D' : '#2E2B29'}" stroke="${ok ? '#4ADE80' : '#44403C'}" stroke-width="1.2"/>
+            <text x="67" y="17" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="${ok ? '#FFFFFF' : '#A8A29E'}">${ok ? '✓ ' : '○ '}${names[id]}</text>
+          </g>
+        `;
+      }).join('')}
+      <!-- WV status rechts -->
+      <g transform="translate(615, 444)">
+        <rect width="205" height="44" rx="8" fill="${state.completed ? '#15803D' : '#292524'}" stroke="${state.completed ? '#86EFAC' : '#57534E'}" stroke-width="1.5"/>
+        <text x="102" y="19" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="${state.completed ? '#DCFCE7' : '#A8A29E'}">WERKVERANTWOORDELIJKE (WV)</text>
+        <text x="102" y="35" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">${state.completed ? 'VRIJGAVE AKKOORD ✓' : 'Nog niet aangemeld'}</text>
+      </g>
+    </svg>`;
+  }
+
+  function renderActionPanel() {
+    const panel = root.querySelector('#ex1-action-panel');
+    if (!panel) return;
+
+    if (state.phase === 1) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 1 — Selecteer de 4 verplichte PBM’s</div>
+        <p class="text-xs text-[#57534E] mb-3">Tik op de juiste persoonlijke beschermingsmiddelen. Laat ongeschikte items liggen.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+          ${PBM_ITEMS.map(it => {
+            const done = !!state.pbmDone[it.id];
+            return `<button type="button" data-pbm="${it.id}" class="tool-btn text-left px-3 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-semibold ${done ? 'done' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918] text-[#1B1918]'}" ${done ? 'disabled' : ''}>
+              <div class="flex items-center justify-between gap-2">
+                <span>${it.label}</span>
+                ${done ? '<span class="text-[#15803D] font-bold">✓</span>' : ''}
+              </div>
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+      panel.querySelectorAll('[data-pbm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = PBM_ITEMS.find(x => x.id === btn.dataset.pbm);
+          if (!item || state.pbmDone[item.id]) return;
+          if (!item.req) {
+            addError('Ongeschikt PBM gekozen', item.err, 'VCA • PBM-voorschrift');
+            return;
+          }
+          state.pbmDone[item.id] = true;
+          sfxOk();
+          const cnt = Object.keys(state.pbmDone).length;
+          if (cnt === 4) {
+            state.phase = 2;
+            showFb('ok', 'Alle 4 verplichte PBM’s in orde!', 'Je bent nu veilig uitgerust. Ga verder met Stap 2: tik op een verkeersmaatregel of opslagitem en tik daarna op de juiste zone (A t/m D) in het straatbeeld.', 'B1-K1-W1 • CROW 96b');
+          } else {
+            showFb('ok', item.label + ' aangetrokken', item.desc + ' (' + cnt + ' van 4 PBM’s gekozen)', 'VCA • PBM');
+          }
+          render();
+        });
+      });
+    } else if (state.phase === 2) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 2 — Verkeersafzetting &amp; opslag plaatsen</div>
+        <p class="text-xs text-[#57534E] mb-3">1) Tik hieronder een maatregel aan. 2) Tik op de juiste <strong>Zone A, B, C of D</strong> in de straat.</p>
+        <div class="grid grid-cols-1 gap-2">
+          ${TRAFFIC_ITEMS.map(it => {
+            const done = !!state.placed[it.target];
+            const sel = state.selectedItem === it.id;
+            return `<button type="button" data-traffic="${it.id}" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-semibold ${done ? 'done' : sel ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918] text-[#1B1918]'}" ${done ? 'disabled' : ''}>
+              <div class="flex items-center justify-between gap-2">
+                <span>${it.label}</span>
+                <span class="text-xs font-bold ${done ? 'text-[#15803D]' : sel ? 'text-[#ED1A3B]' : 'text-[#6B7280]'}">${done ? 'Zone ' + it.target + ' ✓' : sel ? 'Kies zone →' : 'Selecteer'}</span>
+              </div>
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+      panel.querySelectorAll('[data-traffic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedItem = btn.dataset.traffic;
+          render();
+        });
+      });
+    } else if (state.phase === 3) {
+      if (!state.keesModalOpen) {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 3 — Veiligheidsobservatie op de werkplek</div>
+          <p class="text-sm text-[#1B1918] mb-3">Kijk goed naar de werklocatie in de tekening. Eén collega werkt onveilig langs de open sleuf. <strong>Tik op collega Kees</strong> in het straatbeeld om in te grijpen.</p>
+          <div class="rounded-lg bg-[#FEF3C7] border border-[#FCD34D] p-3 text-xs text-[#78350F]">
+            <strong>KD-gedragscriterium (B1-K1-W1):</strong> “Spreekt collega’s tijdig aan op onveilig gedrag of handelen.”
+          </div>
+        `;
+      } else {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Collega Kees staat zonder helm bij de sleuf</div>
+          <p class="text-xs text-[#57534E] mb-3">Hoe reageer je professioneel volgens VCA en het KD?</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" data-kees="ok" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+              Spreek Kees rustig en direct aan: eerst veiligheidshelm op en afstand houden van de sleufrand.
+            </button>
+            <button type="button" data-kees="ignore" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+              Niets zeggen; Kees is ouder en zelf verantwoordelijk voor zijn PBM’s.
+            </button>
+            <button type="button" data-kees="later" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+              Gewoon starten met graven en pas aan het eind van de dag op de werkbon melden.
+            </button>
+          </div>
+        `;
+        panel.querySelectorAll('[data-kees]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.kees === 'ok') {
+              state.keesFixed = true;
+              state.keesModalOpen = false;
+              state.phase = 4;
+              sfxOk();
+              showFb('ok', 'Goed aangesproken!', 'Kees zet direct zijn helm op en neemt afstand. Veiligheid is teamwerk — elkaar tijdig aanspreken voorkomt ongevallen. Rond nu Stap 4 (LMRA & WV-melding) af.', 'B1-K1-W1 • Aanspreekcultuur');
+              render();
+            } else {
+              addError('Onveilig gedrag mag je nooit negeren', 'Volgens het KD en VCA ben je verplicht collega’s direct aan te spreken op onveilig handelen voordat het werk start. Wachten of wegkijken vergroot de kans op hoofdletsel of instorting.', 'B1-K1-W1 • VCA');
+            }
+          });
+        });
+      }
+    } else if (state.phase === 4) {
+      const allChecked = Object.values(state.lmraChecks).every(Boolean);
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 4 — LMRA afronden &amp; aanmelden bij WV</div>
+        <p class="text-xs text-[#57534E] mb-3">Vink alle controlepunten van de Laatste Minuut Risico Analyse aan en meld de start bij de werkverantwoordelijke (WV).</p>
+        <div class="space-y-2 mb-3">
+          ${[
+            ['klic', 'KLIC-liggingsgegevens & werktekening zijn op locatie aanwezig'],
+            ['pbm', 'Alle verplichte PBM’s zijn gecontroleerd en gedragen'],
+            ['afzetting', 'Verkeersafzetting (CROW 96b) en materiaalopslag zijn veilig ingericht'],
+            ['omgeving', 'Collega’s en omwonenden zijn geïnformeerd; geen onveilige situaties']
+          ].map(([k, lbl]) => `
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border bg-white cursor-pointer hover:bg-[#F9FAFB] text-xs sm:text-sm">
+              <input type="checkbox" data-lmra="${k}" ${state.lmraChecks[k] ? 'checked' : ''} class="mt-0.5 w-5 h-5 accent-[#ED1A3B] shrink-0"/>
+              <span>${lbl}</span>
+            </label>
+          `).join('')}
+        </div>
+        <button type="button" id="ex1-wv-btn" class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white transition-colors ${allChecked ? 'bg-[#ED1A3B] hover:bg-[#C41230] cursor-pointer' : 'bg-[#9CA3AF] cursor-not-allowed'}">
+          Aanmelden bij Werkverantwoordelijke (WV) &amp; vrijgave vragen
+        </button>
+      `;
+      panel.querySelectorAll('[data-lmra]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.lmraChecks[cb.dataset.lmra] = cb.checked;
+          renderActionPanel();
+        });
+      });
+      const wvBtn = panel.querySelector('#ex1-wv-btn');
+      wvBtn.addEventListener('click', () => {
+        if (!Object.values(state.lmraChecks).every(Boolean)) {
+          addError('LMRA nog niet volledig', 'Controleer en bevestig eerst alle 4 punten van de LMRA voordat je je aanmeldt bij de werkverantwoordelijke.', 'LMRA • B1-K1-W1');
+          return;
+        }
+        state.phase = 5;
+        state.completed = true;
+        sfxSuccess();
+        saveProgress('ex1', { completed: true, errors: state.errors });
+        showFb('ok', 'Oefening 1 voltooid! Werkplek veilig vrijgegeven', 'De werkverantwoordelijke geeft akkoord om te starten. Je hebt PBM’s, CROW 96b-afzetting, veilige opslag, collega-aanspreken en de LMRA correct toegepast. Aantal fouten: ' + state.errors + '.', 'B1-K1-W1 Behaald ✓');
+        render();
+        if (onComplete) onComplete({ id: 'ex1', errors: state.errors });
+      });
+    } else {
+      panel.innerHTML = `
+        <div class="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] p-4 text-[#14532D] anim-pop">
+          <div class="font-extrabold text-base">Werkplek 100% veilig ingericht!</div>
+          <p class="text-xs sm:text-sm mt-1">Je hebt alle stappen van <strong>B1-K1-W1</strong> doorlopen met <strong>${state.errors} fout(en)</strong>.</p>
+          <button type="button" id="ex1-replay" class="mt-3 px-4 py-2.5 rounded-lg bg-[#1B1918] text-white text-xs sm:text-sm font-bold hover:bg-[#333] cursor-pointer">Oefening opnieuw spelen</button>
+        </div>
+      `;
+      panel.querySelector('#ex1-replay').addEventListener('click', reset);
+    }
+  }
+
+  function bindSvgEvents() {
+    const svgWrap = root.querySelector('#ex1-svg-wrap');
+    if (!svgWrap) return;
+
+    svgWrap.querySelectorAll('[data-zone]').forEach(el => {
+      el.addEventListener('click', () => {
+        const zone = el.dataset.zone;
+        if (state.phase === 2) {
+          if (!state.selectedItem) {
+            showFb('warn', 'Kies eerst een maatregel', 'Tik eerst rechts op een verkeersmaatregel of opslagitem en tik daarna op een zone in het straatbeeld.', 'CROW 96b');
+            return;
+          }
+          const item = TRAFFIC_ITEMS.find(x => x.id === state.selectedItem);
+          if (!item) return;
+          if (zone === 'SLEUFRAND') {
+            addError('Nooit op de sleufrand plaatsen!', 'Gewicht op de rand van een open sleuf veroorzaakt instortingsgevaar van de sleufwand. Houd minimaal 60 cm (bij voorkeur 1 m) vrij rondom de sleufrand!', 'VCA • Sleufveiligheid');
+            return;
+          }
+          if (zone === item.target) {
+            state.placed[zone] = true;
+            state.selectedItem = null;
+            sfxOk();
+            if (Object.keys(state.placed).length === 4) {
+              state.phase = 3;
+              showFb('ok', item.ok, 'Alle verkeersmaatregelen en materiaalopslag staan goed! Kijk nu naar het werkvak: één collega werkt onveilig. Tik op collega Kees in de tekening.', 'B1-K1-W1 • Veiligheid');
+            } else {
+              showFb('ok', item.label + ' geplaatst', item.ok, 'CROW 96b');
+            }
+            render();
+          } else {
+            addError('Verkeerde zone gekozen', item.wrong, 'CROW 96b • B1-K1-W1');
+          }
+        }
+      });
+    });
+
+    const keesEl = svgWrap.querySelector('#ex1-kees');
+    if (keesEl) {
+      keesEl.addEventListener('click', () => {
+        if (state.phase === 3 && !state.keesFixed) {
+          state.keesModalOpen = true;
+          sfxOk();
+          renderActionPanel();
+        }
+      });
+    }
+  }
+
+  function render() {
+    const svgWrap = root.querySelector('#ex1-svg-wrap');
+    if (svgWrap) {
+      svgWrap.innerHTML = buildSvg();
+      bindSvgEvents();
+    }
+    updateCounters();
+    renderActionPanel();
+  }
+
+  root.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Linker werkplek SVG -->
+      <div class="lg:col-span-8 space-y-3">
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-3 sm:p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FDE8EC] text-[#ED1A3B] text-xs font-bold">B1-K1-W1 • Basis</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#1B1918] mt-0.5">1. Werkplek inrichten &amp; LMRA langs de weg</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="ex1-phase-badge" class="px-2.5 py-1 rounded-lg bg-[#1B1918] text-white text-xs font-bold">Fase 1/4</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">Fouten: <span id="ex1-errors" class="text-[#ED1A3B]">0</span></span>
+              <button type="button" id="ex1-reset" class="px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">Opnieuw</button>
+            </div>
+          </div>
+          <div id="ex1-svg-wrap"></div>
+        </div>
+        <div id="ex1-feedback"></div>
+      </div>
+      <!-- Rechter bediening & checklist -->
+      <div class="lg:col-span-4 space-y-3">
+        <div id="ex1-action-panel" class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs"></div>
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#57534E] mb-2.5">Voortgangschecklist</div>
+          <ul id="ex1-checklist" class="space-y-2"></ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#ex1-reset').addEventListener('click', reset);
+  reset();
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  window.InfraApp.detectEmbedMode();
+  var soundBtn = document.getElementById('sound-toggle-btn');
+  if (soundBtn) soundBtn.addEventListener('click', function() { window.InfraApp.toggleSound(soundBtn); });
+  window.MountEx1(document.getElementById('exercise-root'));
+});
+  </script>
+</body>
+</html>

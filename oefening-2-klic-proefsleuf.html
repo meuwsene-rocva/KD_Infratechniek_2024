@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oefening 2: KLIC-kaart lezen & veilig proefsleuven graven — MBO College Westpoort</title>
+  <meta name="description" content="Kies het veilige graafmiddel per diepte, identificeer kabels en leidingen op uiterlijke kenmerken, ondersteun vrijhangende leidingen en escaleer bij asbest of olie." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23ED1A3B'/%3E%3Cpath d='M8 11 L13.5 29 L20 16 L26.5 29 L32 11' fill='none' stroke='%23FFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            westpoort: { red: '#ED1A3B', dark: '#1B1918', bg: '#F4F5F7' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+:root {
+  --wp-red: #ED1A3B;
+  --wp-red-dark: #C41230;
+  --wp-red-soft: #FDE8EC;
+  --wp-ink: #1B1918;
+  --wp-ink-muted: #57534E;
+  --wp-bg: #F4F5F7;
+  --wp-surface: #FFFFFF;
+  --wp-border: #E2E5EB;
+  --wp-ok: #15803D;
+  --wp-ok-bg: #DCFCE7;
+  --wp-err: #B91C1C;
+  --wp-err-bg: #FEE2E2;
+  --wp-warn: #B45309;
+  --wp-warn-bg: #FEF3C7;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--wp-bg);
+  color: var(--wp-ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.westpoort-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+/* Embed / Canvas iframe mode */
+body.embed-mode .hide-in-embed {
+  display: none !important;
+}
+body.embed-mode .embed-compact-pad {
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.75rem !important;
+}
+body.embed-mode .embed-header {
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+/* Interactive SVG polish */
+.infra-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.svg-hotspot {
+  cursor: pointer;
+  transition: filter 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+.svg-hotspot:hover {
+  filter: brightness(1.06) drop-shadow(0 2px 6px rgba(27,25,24,0.18));
+}
+.svg-hotspot:focus-visible {
+  outline: 3px solid var(--wp-red);
+  outline-offset: 2px;
+}
+
+.zone-target {
+  cursor: pointer;
+  transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+.zone-target.zone-ready {
+  animation: pulseZone 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseZone {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.45; }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.anim-shake {
+  animation: shakeX 0.36s ease;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.anim-pop {
+  animation: popIn 0.24s ease-out forwards;
+}
+
+/* Large tablet-friendly action chips */
+.tool-btn {
+  min-height: 48px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+.tool-btn.selected {
+  border-color: var(--wp-red) !important;
+  background-color: var(--wp-red-soft) !important;
+  color: var(--wp-ink) !important;
+  box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.25);
+}
+.tool-btn.done {
+  border-color: #86EFAC !important;
+  background-color: #F0FDF4 !important;
+  color: #166534 !important;
+  opacity: 0.78;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #ECEEF2; }
+::-webkit-scrollbar-thumb { background: #C2C7D0; border-radius: 999px; }
+
+/* Print styling: print ONLY the certificate cleanly */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #FFFFFF !important; }
+  .no-print { display: none !important; }
+  #certificate-print-area {
+    display: block !important;
+    box-shadow: none !important;
+    border: 3px solid #1B1918 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    page-break-inside: avoid;
+  }
+  input.cert-name-input {
+    border: none !important;
+    border-bottom: 2px solid #1B1918 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#1B1918] min-h-screen flex flex-col">
+  <script>
+    (function(){
+      var p = new URLSearchParams(window.location.search);
+      var emb = p.get('embed') === 'true' || p.get('embed') === '1';
+      var ifr = false;
+      try { ifr = window.self !== window.top; } catch(e) { ifr = true; }
+      if (emb || ifr) document.body.classList.add('embed-mode');
+    })();
+  </script>
+
+  <!-- Compacte Westpoort Header (vergrendeld op 1 oefening, geen navigatie naar andere oefeningen) -->
+  <header class="no-print bg-white border-b border-[#E2E5EB] sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 embed-header flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 48" class="westpoort-logo" role="img" aria-label="MBO College Westpoort - ROC van Amsterdam">
+  <!-- Architectural Westpoort emblem -->
+  <g transform="translate(2, 4)">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="#ED1A3B"/>
+    <!-- Stylized W / infra conduit gateway -->
+    <path d="M8 11 L13.5 29 L20 16 L26.5 29 L32 11" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="8" y1="34" x2="32" y2="34" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  <!-- Crisp institutional wordmark -->
+  <text x="52" y="22" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" fill="#1B1918" letter-spacing="-0.02em">MBO College Westpoort</text>
+  <text x="52" y="38" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#ED1A3B" letter-spacing="0.06em">ROC VAN AMSTERDAM • INFRATECHNIEK</text>
+</svg>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-md bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">KD 23404 • B1-K1-W2</span>
+        <button type="button" id="sound-toggle-btn" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <span class="hidden sm:inline">Geluid aan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 embed-compact-pad">
+    <h1 class="sr-only">Oefening 2: KLIC-kaart lezen & veilig proefsleuven graven</h1>
+    <div id="exercise-root"></div>
+  </main>
+
+  <footer class="no-print hide-in-embed bg-white border-t border-[#E2E5EB] mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
+      <div><strong>MBO College Westpoort</strong> (ROC van Amsterdam) — Kwalificatiedossier Infratechniek (Crebonr. 23404, 2024)</div>
+      <div>Oefening 2 van 6 • B1-K1-W2 (Basis+)</div>
+    </div>
+  </footer>
+
+  <script>
+// === MBO College Westpoort Infra Runtime ===
+window.InfraApp = (function() {
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.07) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    } catch (_) {}
+  }
+
+  function sfxOk() {
+    playTone(523.25, 0, 0.12, 'triangle', 0.07);
+    playTone(659.25, 0.09, 0.16, 'triangle', 0.07);
+  }
+
+  function sfxErr() {
+    playTone(190, 0, 0.12, 'sawtooth', 0.055);
+    playTone(145, 0.10, 0.16, 'sawtooth', 0.055);
+  }
+
+  function sfxSuccess() {
+    playTone(523.25, 0, 0.13, 'triangle', 0.08);
+    playTone(659.25, 0.11, 0.13, 'triangle', 0.08);
+    playTone(783.99, 0.22, 0.15, 'triangle', 0.08);
+    playTone(1046.5, 0.34, 0.28, 'triangle', 0.09);
+  }
+
+  function detectEmbedMode() {
+    const params = new URLSearchParams(window.location.search);
+    const paramEmbed = params.get('embed') === 'true' || params.get('embed') === '1';
+    let inIframe = false;
+    try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+    if (paramEmbed || inIframe) {
+      document.body.classList.add('embed-mode');
+      return true;
+    }
+    return false;
+  }
+
+  function toggleSound(btn) {
+    soundEnabled = !soundEnabled;
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(soundEnabled));
+      btn.innerHTML = soundEnabled
+        ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg><span class="hidden sm:inline">Geluid aan</span>'
+        : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span class="hidden sm:inline">Geluid uit</span>';
+    }
+    if (soundEnabled) sfxOk();
+  }
+
+  function saveProgress(exId, data) {
+    try {
+      const store = JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+      store[exId] = { ...data, updatedAt: new Date().toISOString() };
+      localStorage.setItem('wp_infra_2024_progress', JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function loadProgress() {
+    try {
+      return JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderFeedback(el, type, title, text, norm) {
+    if (!el) return;
+    const styles = {
+      ok: 'bg-[#DCFCE7] border-[#86EFAC] text-[#14532D]',
+      err: 'bg-[#FEE2E2] border-[#FCA5A5] text-[#7F1D1D]',
+      warn: 'bg-[#FEF3C7] border-[#FCD34D] text-[#78350F]',
+      info: 'bg-[#F8FAFC] border-[#CBD5E1] text-[#1B1918]'
+    };
+    const icons = {
+      ok: '<svg class="w-5 h-5 shrink-0 text-[#15803D]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      err: '<svg class="w-5 h-5 shrink-0 text-[#B91C1C]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
+      warn: '<svg class="w-5 h-5 shrink-0 text-[#B45309]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>',
+      info: '<svg class="w-5 h-5 shrink-0 text-[#ED1A3B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/></svg>'
+    };
+    el.className = 'rounded-xl border p-3.5 transition-all ' + (styles[type] || styles.info);
+    if (type === 'err') {
+      el.classList.remove('anim-shake');
+      void el.offsetWidth;
+      el.classList.add('anim-shake');
+    }
+    el.innerHTML =
+      '<div class="flex items-start gap-2.5">' +
+        (icons[type] || icons.info) +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="font-bold text-sm leading-snug">' + escHtml(title) + '</div>' +
+          '<p class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95">' + escHtml(text) + '</p>' +
+          (norm ? '<div class="mt-2 inline-flex items-center px-2 py-0.5 rounded bg-white/75 text-[11px] font-semibold tracking-wide uppercase border border-black/10">' + escHtml(norm) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderChecklist(el, items) {
+    if (!el) return;
+    el.innerHTML = items.map((item, idx) => {
+      const done = !!item.done;
+      const active = !!item.active && !done;
+      const cls = done
+        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+        : active
+          ? 'bg-[#FFF5F6] border-[#ED1A3B] text-[#1B1918] font-semibold shadow-xs'
+          : 'bg-white border-[#E2E5EB] text-[#57534E]';
+      const badge = done
+        ? '<span class="w-6 h-6 rounded-full bg-[#15803D] text-white flex items-center justify-center shrink-0 text-xs font-bold">✓</span>'
+        : active
+          ? '<span class="w-6 h-6 rounded-full bg-[#ED1A3B] text-white flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>'
+          : '<span class="w-6 h-6 rounded-full bg-[#E5E7EB] text-[#57534E] flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>';
+      return '<li class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm transition-colors ' + cls + '">' +
+        badge +
+        '<span class="leading-snug">' + escHtml(item.label) + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  return {
+    sfxOk, sfxErr, sfxSuccess,
+    detectEmbedMode, toggleSound,
+    saveProgress, loadProgress,
+    escHtml, renderFeedback, renderChecklist
+  };
+})();
+document.addEventListener('keydown', function(e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && (e.target.classList.contains('svg-hotspot') || e.target.classList.contains('zone-target'))) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+window.MountEx2 = function(root, onComplete) {
+  const { sfxOk, sfxErr, sfxSuccess, renderFeedback, renderChecklist, saveProgress } = window.InfraApp;
+
+  const PIPES = [
+    { id: 'data', x: 145, y: 224, r: 16, fill: '#F97316', stroke: '#9A3412', inner: '#FED7AA', depth: '-0,50 m', label: 'Datakabel / Glasvezel', short: 'Data (HDPE)', desc: 'Oranje HDPE-buis (microduct) voor glasvezel/data, ligt ondiep (~0,50 m).' },
+    { id: 'ls', x: 292, y: 254, r: 18, fill: '#1F2937', stroke: '#030712', inner: '#9CA3AF', depth: '-0,60 m', label: 'Laagspanningskabel (LS)', short: 'LS-kabel', desc: 'Zwarte gepantserde grondkabel (VO-YMvKas) voor 230/400 V laagspanning (~0,60 m).' },
+    { id: 'gas', x: 448, y: 284, r: 22, fill: '#FACC15', stroke: '#A16207', inner: '#FEF08A', depth: '-0,75 m', label: 'Gasleiding (LD)', short: 'Gas (PE)', desc: 'Gele PE-leiding voor lagedruk aardgasdistributie (~0,75–0,80 m).' },
+    { id: 'ms', x: 604, y: 310, r: 20, fill: '#DC2626', stroke: '#7F1D1D', inner: '#FCA5A5', depth: '-0,90 m', label: 'Middenspanningskabel (MS)', short: 'MS-kabel', desc: 'Rode middenspanningskabel (10 kV) met rode beschermplaat — levensgevaar bij beschadiging!' },
+    { id: 'water', x: 748, y: 332, r: 22, fill: '#2563EB', stroke: '#1E3A8A', inner: '#BFDBFE', depth: '-1,00 m', label: 'Drinkwaterleiding', short: 'Water (PE)', desc: 'Blauwe PE-drinkwaterleiding, ligt vorstvrij op ca. 1,00 m diepte.' }
+  ];
+
+  let state = {
+    phase: 1, // 1: Bovenlaag ontgraven, 2: Proefsleuf handmatig, 3: 5 leidingen labelen, 4: Ondersteunen & stempelen, 5: Asbest & Olie melden, 6: Done
+    selectedTool: null, // 'machine' | 'schop' | 'ophanging' | 'stempeling'
+    layer1Dug: false,
+    layer2DugL: false,
+    layer2DugR: false,
+    selectedPipeLabel: null,
+    identified: {},
+    supported: false,
+    shored: false,
+    hazardClicked: false,
+    hazardResolved: false,
+    errors: 0,
+    completed: false
+  };
+
+  function reset() {
+    state = {
+      phase: 1,
+      selectedTool: null,
+      layer1Dug: false,
+      layer2DugL: false,
+      layer2DugR: false,
+      selectedPipeLabel: null,
+      identified: {},
+      supported: false,
+      shored: false,
+      hazardClicked: false,
+      hazardResolved: false,
+      errors: 0,
+      completed: false
+    };
+    render();
+    showFb('info', 'Opdracht: KLIC-kaart lezen & veilig graven', 'Bekijk eerst de KLIC-melding bovenaan de sleufdoorsnede. Kies het juiste graafmiddel voor de bovenlaag (0,00 – 0,35 m) en tik op de grondlaag.', 'B1-K1-W2 • WIBON / CROW 500');
+  }
+
+  function showFb(type, title, text, norm) {
+    renderFeedback(root.querySelector('#ex2-feedback'), type, title, text, norm);
+  }
+
+  function addError(title, text, norm) {
+    state.errors++;
+    sfxErr();
+    updateCounters();
+    showFb('err', title, text, norm);
+  }
+
+  function updateCounters() {
+    const errEl = root.querySelector('#ex2-errors');
+    if (errEl) errEl.textContent = String(state.errors);
+    const badge = root.querySelector('#ex2-phase-badge');
+    if (badge) {
+      const m = { 1: 'Fase 1/5: Bovenlaag', 2: 'Fase 2/5: Proefsleuf', 3: 'Fase 3/5: Identificeren', 4: 'Fase 4/5: Beveiligen', 5: 'Fase 5/5: Escalatie', 6: 'Afgerond ✓' };
+      badge.textContent = m[state.phase] || '';
+    }
+    const idCount = Object.keys(state.identified).length;
+    renderChecklist(root.querySelector('#ex2-checklist'), [
+      { label: 'Bovenlaag (0 – 0,35 m) veilig ontgraven', done: state.layer1Dug, active: state.phase === 1 },
+      { label: 'Handmatige proefsleuven graven (CROW 500)', done: state.layer2DugL && state.layer2DugR, active: state.phase === 2 },
+      { label: '5 kabels & leidingen identificeren (' + idCount + '/5)', done: idCount === 5, active: state.phase === 3 },
+      { label: 'Leidingen ondersteunen & sleuf stempelen', done: state.supported && state.shored, active: state.phase === 4 },
+      { label: 'Asbest & olie herkennen, stoppen en melden', done: state.hazardResolved, active: state.phase === 5 }
+    ]);
+  }
+
+  function buildSvg() {
+    const dugBoth = state.layer2DugL && state.layer2DugR;
+    const showHazards = state.phase >= 5;
+
+    return `
+    <svg viewBox="0 0 840 520" class="infra-svg rounded-xl border border-[#D8DCE3] bg-[#F8FAFC]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KLIC-kaart en sleufdoorsnede">
+      <defs>
+        <pattern id="ex2-sand" width="20" height="20" patternUnits="userSpaceOnUse">
+          <rect width="20" height="20" fill="#C9A87C"/>
+          <circle cx="4" cy="5" r="1.2" fill="#A68558"/>
+          <circle cx="14" cy="12" r="1.5" fill="#B59365"/>
+          <circle cx="10" cy="17" r="1" fill="#9A7A4E"/>
+        </pattern>
+        <pattern id="ex2-clay" width="24" height="24" patternUnits="userSpaceOnUse">
+          <rect width="24" height="24" fill="#8B6B4A"/>
+          <path d="M0 12 Q6 9 12 12 T24 12" fill="none" stroke="#735638" stroke-width="1.2"/>
+          <circle cx="18" cy="6" r="1.5" fill="#684D31"/>
+        </pattern>
+        <pattern id="ex2-deep" width="24" height="24" patternUnits="userSpaceOnUse">
+          <rect width="24" height="24" fill="#6E5238"/>
+          <circle cx="6" cy="8" r="1.6" fill="#573F2A"/>
+          <circle cx="18" cy="18" r="1.4" fill="#573F2A"/>
+        </pattern>
+      </defs>
+
+      <!-- 1. KLIC-Oriëntatiekaart Balk bovenaan (y=0..80) -->
+      <rect x="0" y="0" width="840" height="80" fill="#1B1918"/>
+      <text x="16" y="23" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF" letter-spacing="0.04em">KLIC-MELDING (WIBON) #24G18842 — VERWACHTE LIGGING (±1,5 m MARGE!)</text>
+      <text x="824" y="23" text-anchor="end" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#FCD34D">CROW 500: Proefsleuf verplicht!</text>
+      <!-- Legendapillen -->
+      ${[
+        ['#F97316', 'Data ~0,50 m', 16],
+        ['#4B5563', 'LS-Elektra ~0,60 m', 166],
+        ['#FACC15', 'Gas LD ~0,75 m', 332],
+        ['#DC2626', 'MS 10kV ~0,90 m', 488],
+        ['#2563EB', 'Drinkwater ~1,00 m', 648]
+      ].map(([col, txt, lx]) => `
+        <g transform="translate(${lx}, 36)">
+          <rect width="142" height="30" rx="6" fill="#2A2725" stroke="#44403C" stroke-width="1"/>
+          <circle cx="15" cy="15" r="6" fill="${col}" stroke="#FFFFFF" stroke-width="1.2"/>
+          <text x="28" y="19" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#F3F4F6">${txt}</text>
+        </g>
+      `).join('')}
+
+      <!-- 2. Straatniveau / Klinkers (y=80..118) -->
+      <rect x="74" y="80" width="766" height="38" fill="#9CA3AF"/>
+      <g stroke="#6B7280" stroke-width="1">
+        <line x1="74" y1="99" x2="840" y2="99"/>
+        ${Array.from({length: 19}, (_, i) => `<line x1="${114 + i*40}" y1="80" x2="${114 + i*40}" y2="118"/>`).join('')}
+      </g>
+      <rect x="330" y="87" width="230" height="22" rx="4" fill="#1B1918" fill-opacity="0.78"/>
+      <text x="445" y="102" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">MAAIVELD (0,00 m) — BESTRATING</text>
+
+      <!-- 3. Diepteschaal links (x=0..74) -->
+      <rect x="0" y="80" width="74" height="440" fill="#E5E7EB" stroke="#CBD5E1" stroke-width="1"/>
+      <g font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#374151" text-anchor="end">
+        <text x="64" y="122">0,00 m</text><line x1="68" y1="118" x2="74" y2="118" stroke="#1B1918" stroke-width="2"/>
+        <text x="64" y="188">-0,35 m</text><line x1="68" y1="184" x2="74" y2="184" stroke="#1B1918" stroke-width="2"/>
+        <text x="64" y="256">-0,60 m</text><line x1="68" y1="252" x2="74" y2="252" stroke="#1B1918" stroke-width="2"/>
+        <text x="64" y="302">-0,80 m</text><line x1="68" y1="298" x2="74" y2="298" stroke="#1B1918" stroke-width="2"/>
+        <text x="64" y="352">-1,00 m</text><line x1="68" y1="348" x2="74" y2="348" stroke="#1B1918" stroke-width="2"/>
+        <text x="64" y="438">-1,20 m</text><line x1="68" y1="434" x2="74" y2="434" stroke="#1B1918" stroke-width="2"/>
+      </g>
+
+      <!-- 4. Gegraven sleuf achtergrond -->
+      <rect x="74" y="118" width="766" height="402" fill="#EFE7DC"/>
+
+      <!-- Sleufstempeling / beschoeiing (Fase 4) -->
+      ${state.shored ? `
+        <g>
+          <rect x="76" y="120" width="16" height="394" fill="#92400E" stroke="#451A03" stroke-width="1.5"/>
+          <rect x="822" y="120" width="16" height="394" fill="#92400E" stroke="#451A03" stroke-width="1.5"/>
+          <!-- Horizontale stempelbalk bovenaan -->
+          <rect x="92" y="132" width="730" height="12" rx="3" fill="#B45309" stroke="#451A03" stroke-width="1.5"/>
+          <rect x="330" y="127" width="240" height="22" rx="4" fill="#DCFCE7" stroke="#15803D" stroke-width="1.2"/>
+          <text x="450" y="142" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#14532D">Sleufstempeling geplaatst ✓</text>
+        </g>
+      ` : ''}
+
+      <!-- Ondersteuningsbalk kabels (Fase 4) -->
+      ${state.supported ? `
+        <g>
+          <rect x="92" y="168" width="730" height="10" rx="2" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+          ${PIPES.map(p => `<line x1="${p.x}" y1="178" x2="${p.x}" y2="${p.y - p.r}" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5 3"/>`).join('')}
+          <rect x="595" y="162" width="215" height="22" rx="4" fill="#DCFCE7" stroke="#15803D" stroke-width="1.2"/>
+          <text x="702" y="177" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#14532D">Kabels ondersteund/opgehangen ✓</text>
+        </g>
+      ` : ''}
+
+      <!-- 5. LAAG 1: Bovenlaag zand (0,00 - 0,35 m) -->
+      ${!state.layer1Dug ? `
+        <g class="zone-target ${state.phase === 1 && state.selectedTool ? 'zone-ready' : ''}" data-dig="layer1" tabindex="0" role="button" aria-label="Bovenlaag ontgraven">
+          <rect x="74" y="118" width="766" height="66" fill="url(#ex2-sand)" stroke="${state.phase === 1 && state.selectedTool ? '#ED1A3B' : '#8C6B43'}" stroke-width="${state.phase === 1 && state.selectedTool ? '3' : '1.5'}"/>
+          <rect x="235" y="137" width="440" height="28" rx="6" fill="#FFFFFF" fill-opacity="0.92" stroke="#1B1918" stroke-width="1.2"/>
+          <text x="455" y="155" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#1B1918">LAAG 1 (0,00 – 0,35 m): Vrije bovenlaag — Tik om te ontgraven</text>
+        </g>
+      ` : ''}
+
+      <!-- 6. Kabels & leidingen (zichtbaar zodra sectie is gegraven) -->
+      ${PIPES.map(p => {
+        const isLeft = p.x < 450;
+        const revealed = isLeft ? state.layer2DugL : state.layer2DugR;
+        if (!revealed) return '';
+        const done = !!state.identified[p.id];
+        const canSelect = state.phase === 3 && !done && state.selectedPipeLabel;
+        return `
+          <g class="${state.phase === 3 && !done ? 'svg-hotspot' : ''}" data-pipe="${p.id}" tabindex="0" role="button" aria-label="Leiding op ${p.depth}">
+            ${p.id === 'ms' ? '<rect x="' + (p.x - 32) + '" y="' + (p.y - 32) + '" width="64" height="8" rx="2" fill="#EF4444" stroke="#7F1D1D" stroke-width="1.2"/>' : ''}
+            ${canSelect ? '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.r + 9) + '" fill="none" stroke="#ED1A3B" stroke-width="2.5" stroke-dasharray="5 3"/>' : ''}
+            <circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="3"/>
+            <circle cx="${p.x}" cy="${p.y}" r="${Math.round(p.r * 0.45)}" fill="${p.inner}"/>
+            <!-- Label onder de buis -->
+            <rect x="${p.x - 56}" y="${p.y + p.r + 6}" width="112" height="22" rx="5" fill="${done ? '#DCFCE7' : '#FFFFFF'}" stroke="${done ? '#15803D' : '#475569'}" stroke-width="1.3"/>
+            <text x="${p.x}" y="${p.y + p.r + 21}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="${done ? '#14532D' : '#1B1918'}">${done ? p.short + ' ✓' : '? (' + p.depth + ')'}</text>
+          </g>
+        `;
+      }).join('')}
+
+      <!-- LAAG 2 LINKS (onontgraven kleilaag met kabelrisico) -->
+      ${!state.layer2DugL ? `
+        <g class="zone-target ${state.phase === 2 && state.selectedTool ? 'zone-ready' : ''}" data-dig="layer2L" tabindex="0" role="button" aria-label="Proefsleuf linker sectie graven">
+          <rect x="74" y="184" width="383" height="202" fill="url(#ex2-clay)" stroke="${state.phase === 2 && state.selectedTool ? '#ED1A3B' : '#5C4329'}" stroke-width="${state.phase === 2 && state.selectedTool ? '3' : '1.5'}"/>
+          <rect x="118" y="264" width="295" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.92" stroke="#1B1918" stroke-width="1.2"/>
+          <text x="265" y="283" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#1B1918">KABELZONE LINKS (-0,35 tot -1,00 m)</text>
+          <text x="265" y="299" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#B45309">${state.phase === 2 ? 'Kies graafmiddel &amp; tik hier' : 'Eerst bovenlaag ontgraven'}</text>
+        </g>
+      ` : ''}
+
+      <!-- LAAG 2 RECHTS -->
+      ${!state.layer2DugR ? `
+        <g class="zone-target ${state.phase === 2 && state.selectedTool ? 'zone-ready' : ''}" data-dig="layer2R" tabindex="0" role="button" aria-label="Proefsleuf rechter sectie graven">
+          <rect x="457" y="184" width="383" height="202" fill="url(#ex2-clay)" stroke="${state.phase === 2 && state.selectedTool ? '#ED1A3B' : '#5C4329'}" stroke-width="${state.phase === 2 && state.selectedTool ? '3' : '1.5'}"/>
+          <rect x="501" y="264" width="295" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.92" stroke="#1B1918" stroke-width="1.2"/>
+          <text x="648" y="283" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="800" fill="#1B1918">KABELZONE RECHTS (-0,35 tot -1,00 m)</text>
+          <text x="648" y="299" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#B45309">${state.phase === 2 ? 'Kies graafmiddel &amp; tik hier' : 'Eerst bovenlaag ontgraven'}</text>
+        </g>
+      ` : ''}
+
+      <!-- Sleufwand klikzone voor Fase 4 -->
+      ${state.phase === 4 && (!state.supported || !state.shored) ? `
+        <g class="zone-target zone-ready" data-secure="trench" tabindex="0" role="button" aria-label="Sleuf en kabels beveiligen">
+          <rect x="94" y="126" width="726" height="254" rx="8" fill="#FDE8EC" fill-opacity="0.14" stroke="#ED1A3B" stroke-width="2.5" stroke-dasharray="8 5"/>
+          <rect x="275" y="132" width="360" height="24" rx="5" fill="#ED1A3B"/>
+          <text x="455" y="148" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">Kies beveiligingsmiddel rechts &amp; tik op de sleuf</text>
+        </g>
+      ` : ''}
+
+      <!-- 7. ONDERLAAG (-1,05 - -1,25 m) + ONVERWACHTE AFWIJKINGEN IN FASE 5 -->
+      <rect x="74" y="386" width="766" height="134" fill="url(#ex2-deep)"/>
+      <line x1="74" y1="386" x2="840" y2="386" stroke="#4A3522" stroke-width="2"/>
+
+      ${showHazards ? `
+        <g id="ex2-hazards" class="${!state.hazardResolved ? 'svg-hotspot' : ''}" tabindex="0" role="button" aria-label="Onverwachte afwijking: asbestbuis en bodemverontreiniging">
+          <!-- Grijze asbestcement buis -->
+          <rect x="132" y="424" width="230" height="32" rx="14" fill="#9CA3AF" stroke="#374151" stroke-width="2.5"/>
+          <line x1="150" y1="434" x2="344" y2="434" stroke="#D1D5DB" stroke-width="2" stroke-dasharray="10 6"/>
+          <line x1="150" y1="445" x2="344" y2="445" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <rect x="122" y="462" width="250" height="24" rx="5" fill="${state.hazardResolved ? '#DCFCE7' : '#FEE2E2'}" stroke="${state.hazardResolved ? '#15803D' : '#B91C1C'}" stroke-width="1.5"/>
+          <text x="247" y="478" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="${state.hazardResolved ? '#14532D' : '#991B1B'}">${state.hazardResolved ? 'Asbestverdachte buis gemarkeerd ✓' : '⚠ ONBEKENDE GRIJZE CEMENTBUIS!'}</text>
+
+          <!-- Bodemverontreiniging (olie) -->
+          <ellipse cx="620" cy="438" rx="108" ry="26" fill="#1E1B18" fill-opacity="0.72" stroke="#78350F" stroke-width="2"/>
+          <ellipse cx="605" cy="435" rx="60" ry="12" fill="#4C1D95" fill-opacity="0.35"/>
+          <ellipse cx="645" cy="442" rx="45" ry="10" fill="#0F766E" fill-opacity="0.35"/>
+          <rect x="492" y="462" width="258" height="24" rx="5" fill="${state.hazardResolved ? '#DCFCE7' : '#FEE2E2'}" stroke="${state.hazardResolved ? '#15803D' : '#B91C1C'}" stroke-width="1.5"/>
+          <text x="621" y="478" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="${state.hazardResolved ? '#14532D' : '#991B1B'}">${state.hazardResolved ? 'Bodemverontreiniging gemeld ✓' : '⚠ STERKE OLIEGEUR / ZWARTE GROND!'}</text>
+
+          ${!state.hazardResolved ? `
+            <rect x="278" y="393" width="355" height="24" rx="5" fill="#ED1A3B"/>
+            <text x="455" y="409" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">NIET OP KLIC-TEKENING! Tik om actie te kiezen</text>
+          ` : ''}
+        </g>
+      ` : `
+        <text x="455" y="458" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#E7D7C5" opacity="0.75">Ondergrond (-1,05 tot -1,25 m)</text>
+      `}
+    </svg>`;
+  }
+
+  function renderActionPanel() {
+    const panel = root.querySelector('#ex2-action-panel');
+    if (!panel) return;
+
+    if (state.phase === 1 || state.phase === 2) {
+      const isP1 = state.phase === 1;
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">${isP1 ? 'Stap 1 — Bovenlaag (0 – 0,35 m) ontgraven' : 'Stap 2 — Kabelzone (-0,35 tot -1,00 m) graven'}</div>
+        <p class="text-xs text-[#57534E] mb-3">${isP1 ? 'Kies het graafmiddel voor de vrije bovenlaag en tik op <strong>Laag 1</strong> in de sleuf.' : 'Kies het veilige graafmiddel voor de kabelzone (binnen 1,5 m van KLIC-ligging) en tik op beide secties (<strong>Links &amp; Rechts</strong>).'}</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-tool="machine" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 text-xs sm:text-sm font-semibold ${state.selectedTool === 'machine' ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918] text-[#1B1918]'}">
+            <div class="font-bold">🚜 Minigraver (machinaal graven)</div>
+            <div class="text-[11px] text-[#57534E] mt-0.5">Snel voor bestrating/vrije bovenlaag onder begeleiding met handgebaren.</div>
+          </button>
+          <button type="button" data-tool="schop" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 text-xs sm:text-sm font-semibold ${state.selectedTool === 'schop' ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918] text-[#1B1918]'}">
+            <div class="font-bold">⛏️ Handmatige schop (proefsleuf)</div>
+            <div class="text-[11px] text-[#57534E] mt-0.5">Voorzichtig laagsgewijs graven totdat kabels/leidingen gelokaliseerd zijn.</div>
+          </button>
+        </div>
+      `;
+      panel.querySelectorAll('[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedTool = btn.dataset.tool;
+          render();
+        });
+      });
+    } else if (state.phase === 3) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 3 — Kabels &amp; leidingen identificeren</div>
+        <p class="text-xs text-[#57534E] mb-3">1) Tik hieronder een label aan. 2) Tik op de bijbehorende blootgelegde kabel of leiding in de sleuf.</p>
+        <div class="grid grid-cols-1 gap-2">
+          ${PIPES.map(p => {
+            const done = !!state.identified[p.id];
+            const sel = state.selectedPipeLabel === p.id;
+            return `<button type="button" data-plabel="${p.id}" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-semibold ${done ? 'done' : sel ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918] text-[#1B1918]'}" ${done ? 'disabled' : ''}>
+              <div class="flex items-center justify-between gap-2">
+                <span>${p.label}</span>
+                <span class="text-xs font-bold ${done ? 'text-[#15803D]' : sel ? 'text-[#ED1A3B]' : 'text-[#6B7280]'}">${done ? '✓' : sel ? 'Tik op buis →' : 'Kies'}</span>
+              </div>
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+      panel.querySelectorAll('[data-plabel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedPipeLabel = btn.dataset.plabel;
+          render();
+        });
+      });
+    } else if (state.phase === 4) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 4 — Sleuf &amp; vrijhangende leidingen beveiligen</div>
+        <p class="text-xs text-[#57534E] mb-3">De sleuf is nu 1,05 m diep met vrijliggende leidingen. Selecteer beide verplichte voorzieningen en tik op de sleuf.</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-sec="ophanging" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 text-xs sm:text-sm font-semibold ${state.supported ? 'done' : state.selectedTool === 'ophanging' ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918]'}" ${state.supported ? 'disabled' : ''}>
+            <div class="font-bold">Kabelophanging / ondersteuningsbalk ${state.supported ? '✓' : ''}</div>
+            <div class="text-[11px] text-[#57534E] mt-0.5">Voorkomt doorzakken, trekspanning en lekkage aan blootgelegde netten.</div>
+          </button>
+          <button type="button" data-sec="stempeling" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 text-xs sm:text-sm font-semibold ${state.shored ? 'done' : state.selectedTool === 'stempeling' ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918]'}" ${state.shored ? 'disabled' : ''}>
+            <div class="font-bold">Sleufstempeling / wandbeveiliging ${state.shored ? '✓' : ''}</div>
+            <div class="text-[11px] text-[#57534E] mt-0.5">Verplicht vanaf 1,00 m sleufdiepte tegen instortingsgevaar.</div>
+          </button>
+        </div>
+      `;
+      panel.querySelectorAll('[data-sec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedTool = btn.dataset.sec;
+          render();
+        });
+      });
+    } else if (state.phase === 5) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 5 — Onverwachte afwijking onderin de sleuf!</div>
+        <p class="text-xs text-[#57534E] mb-3">Op -1,15 m stuit je op een <strong>grijze vezelige cementbuis</strong> (niet op de KLIC-kaart!) én <strong>sterke olieverontreiniging</strong>. Wat doe je direct?</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-esc="ok" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+            1. Werk direct stilleggen (niet aanraken/zagen) • 2. Locatie markeren &amp; afzetten • 3. Direct melden bij WV / leidinggevende.
+          </button>
+          <button type="button" data-esc="cut" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+            De grijze buis staat niet op tekening, dus die zal buiten gebruik zijn: even wegzagen om ruimte te maken.
+          </button>
+          <button type="button" data-esc="dig" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 bg-white border-[#D8DCE3] hover:border-[#1B1918] text-xs sm:text-sm font-semibold text-[#1B1918]">
+            De zwarte oliegrond snel met schoon zand afdekken en doorgaan om de planning te halen.
+          </button>
+        </div>
+      `;
+      panel.querySelectorAll('[data-esc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.esc === 'ok') {
+            state.hazardResolved = true;
+            state.completed = true;
+            state.phase = 6;
+            sfxSuccess();
+            saveProgress('ex2', { completed: true, errors: state.errors });
+            showFb('ok', 'Oefening 2 voltooid! Veilig gegraven en geëscaleerd', 'Top gehandeld! Asbestcement (vezels) en bodemverontreiniging vereisen onmiddellijk stilzetten, markeren en melden bij de werkverantwoordelijke (B1-K1-W2 / WIBON). Aantal fouten: ' + state.errors + '.', 'B1-K1-W2 Behaald ✓');
+            render();
+            if (onComplete) onComplete({ id: 'ex2', errors: state.errors });
+          } else if (btn.dataset.esc === 'cut') {
+            addError('LEVENSGEVAAR: Nooit zagen in asbestverdachte buizen!', 'Grijze vezelige buizen zijn vaak asbestcement (oude water- of gasleidingen). Zagen of breken laat kankerverwekkende asbestvezels vrij! Bovendien moet elke niet-ingetekende leiding direct gemeld worden volgens WIBON.', 'WIBON • Asbestprotocol');
+          } else {
+            addError('Bodemverontreiniging melden is verplicht!', 'Olieverontreiniging mag nooit worden weggemoffeld of zonder maatregelen worden ontgraven (gezondheidsrisico damp + verspreiding vervuiling). Werk stil en melden bij WV / opdrachtgever!', 'B1-K1-W2 • Milieu & Arbo');
+          }
+        });
+      });
+    } else {
+      panel.innerHTML = `
+        <div class="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] p-4 text-[#14532D] anim-pop">
+          <div class="font-extrabold text-base">Proefsleuf &amp; KLIC-check geslaagd!</div>
+          <p class="text-xs sm:text-sm mt-1">Je hebt <strong>B1-K1-W2</strong> foutloos afgerond met <strong>${state.errors} fout(en)</strong>.</p>
+          <button type="button" id="ex2-replay" class="mt-3 px-4 py-2.5 rounded-lg bg-[#1B1918] text-white text-xs sm:text-sm font-bold hover:bg-[#333] cursor-pointer">Oefening opnieuw spelen</button>
+        </div>
+      `;
+      panel.querySelector('#ex2-replay').addEventListener('click', reset);
+    }
+  }
+
+  function bindSvgEvents() {
+    const svgWrap = root.querySelector('#ex2-svg-wrap');
+    if (!svgWrap) return;
+
+    svgWrap.querySelectorAll('[data-dig]').forEach(el => {
+      el.addEventListener('click', () => {
+        const target = el.dataset.dig;
+        if (!state.selectedTool) {
+          showFb('warn', 'Kies eerst een graafmiddel', 'Selecteer rechts eerst de minigraver of de handmatige schop voordat je op de grondlaag tikt.', 'CROW 500');
+          return;
+        }
+        if (target === 'layer1' && state.phase === 1) {
+          state.layer1Dug = true;
+          state.phase = 2;
+          state.selectedTool = null;
+          sfxOk();
+          showFb('ok', 'Bovenlaag veilig verwijderd', 'De bestrating en eerste 35 cm zijn weg. Nu kom je in de KLIC-kabelzone (-0,35 tot -1,00 m). Kies het juiste gereedschap voor proefsleuven!', 'CROW 500 • WIBON');
+          render();
+        } else if ((target === 'layer2L' || target === 'layer2R') && state.phase === 2) {
+          if (state.selectedTool === 'machine') {
+            addError('STOP! Niet machinaal graven in de kabelzone!', 'Volgens de WIBON en CROW 500 mag je binnen de theoretische liggingszone (±1,5 m) NOOIT machinaal op diepte graven voordat kabels en leidingen handmatig via proefsleuven zijn gelokaliseerd! Kans op gaslek of 10 kV kortsluiting!', 'WIBON • CROW 500');
+            return;
+          }
+          if (target === 'layer2L') state.layer2DugL = true;
+          if (target === 'layer2R') state.layer2DugR = true;
+          sfxOk();
+          if (state.layer2DugL && state.layer2DugR) {
+            state.phase = 3;
+            state.selectedTool = null;
+            showFb('ok', 'Alle 5 kabels & leidingen schadevrij blootgelegd!', 'Goed handmatig proefsleuven gegraven! Ga verder met Stap 3: koppel rechts elk label aan de juiste kabel of leiding in de sleuf.', 'B1-K1-W2 • Herkennen ondergrondse infra');
+          } else {
+            showFb('ok', 'Eerste sectie veilig blootgelegd', 'Graaf nu ook de andere sectie voorzichtig handmatig vrij met de schop.', 'CROW 500');
+          }
+          render();
+        }
+      });
+    });
+
+    svgWrap.querySelectorAll('[data-pipe]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (state.phase !== 3) return;
+        const pid = el.dataset.pipe;
+        if (state.identified[pid]) return;
+        if (!state.selectedPipeLabel) {
+          showFb('warn', 'Kies eerst een label rechts', 'Selecteer rechts een kabel- of leidingtype en tik daarna op de bijbehorende buis/kabel in de sleuf.', 'B1-K1-W2');
+          return;
+        }
+        if (state.selectedPipeLabel === pid) {
+          const p = PIPES.find(x => x.id === pid);
+          state.identified[pid] = true;
+          state.selectedPipeLabel = null;
+          sfxOk();
+          if (Object.keys(state.identified).length === 5) {
+            state.phase = 4;
+            showFb('ok', 'Alle 5 kabels & leidingen correct herkend!', p.desc + ' Ga nu naar Stap 4: ondersteun de vrijhangende leidingen en stempel de sleufwand.', 'B1-K1-W2 • Sleufveiligheid');
+          } else {
+            showFb('ok', p.label + ' herkend!', p.desc, 'Uiterlijke kenmerken');
+          }
+          render();
+        } else {
+          const chosen = PIPES.find(x => x.id === state.selectedPipeLabel);
+          const actual = PIPES.find(x => x.id === pid);
+          addError('Verkeerde leiding geselecteerd', 'Je koos "' + chosen.label + '", maar kijk nog eens goed naar kleur, mantel en diepte (' + actual.depth + ') op de KLIC-kaart bovenaan!', 'KLIC-kaart • Kleurcodering');
+        }
+      });
+    });
+
+    const secEl = svgWrap.querySelector('[data-secure="trench"]');
+    if (secEl) {
+      secEl.addEventListener('click', () => {
+        if (state.phase !== 4) return;
+        if (!state.selectedTool) {
+          showFb('warn', 'Selecteer een beveiligingsmiddel', 'Kies rechts eerst "Kabelophanging" of "Sleufstempeling" en tik dan op de sleuf.', 'VCA • B1-K1-W2');
+          return;
+        }
+        if (state.selectedTool === 'ophanging') {
+          state.supported = true;
+          state.selectedTool = null;
+          sfxOk();
+        } else if (state.selectedTool === 'stempeling') {
+          state.shored = true;
+          state.selectedTool = null;
+          sfxOk();
+        }
+        if (state.supported && state.shored) {
+          state.phase = 5;
+          showFb('warn', 'LET OP! Onverwachte afwijking onderin de sleuf!', 'De sleuf is beveiligd, maar op -1,15 m verschijnen een onbekende grijze cementbuis én olieverontreiniging die NIET op de KLIC-tekening staan. Kies rechts de juiste escalatie-actie!', 'B1-K1-W2 • WIBON / Asbest');
+        } else {
+          showFb('ok', 'Voorziening aangebracht', 'Plaats nu ook de tweede beveiligingsvoorziening voordat je verder werkt.', 'Sleufveiligheid');
+        }
+        render();
+      });
+    }
+
+    const hazEl = svgWrap.querySelector('#ex2-hazards');
+    if (hazEl) {
+      hazEl.addEventListener('click', () => {
+        if (state.phase === 5) {
+          showFb('warn', 'Afwijking gesignaleerd!', 'Kies rechts direct de juiste handelwijze voor de asbestverdachte cementbuis en olieverontreiniging.', 'WIBON • Escalatieprocedure');
+        }
+      });
+    }
+  }
+
+  function render() {
+    const svgWrap = root.querySelector('#ex2-svg-wrap');
+    if (svgWrap) {
+      svgWrap.innerHTML = buildSvg();
+      bindSvgEvents();
+    }
+    updateCounters();
+    renderActionPanel();
+  }
+
+  root.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-3 sm:p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FDE8EC] text-[#ED1A3B] text-xs font-bold">B1-K1-W2 • Basis+</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#1B1918] mt-0.5">2. KLIC-kaart lezen &amp; veilig proefsleuven graven</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="ex2-phase-badge" class="px-2.5 py-1 rounded-lg bg-[#1B1918] text-white text-xs font-bold">Fase 1/5</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">Fouten: <span id="ex2-errors" class="text-[#ED1A3B]">0</span></span>
+              <button type="button" id="ex2-reset" class="px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">Opnieuw</button>
+            </div>
+          </div>
+          <div id="ex2-svg-wrap"></div>
+        </div>
+        <div id="ex2-feedback"></div>
+      </div>
+      <div class="lg:col-span-4 space-y-3">
+        <div id="ex2-action-panel" class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs"></div>
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#57534E] mb-2.5">Voortgangschecklist</div>
+          <ul id="ex2-checklist" class="space-y-2"></ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#ex2-reset').addEventListener('click', reset);
+  reset();
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  window.InfraApp.detectEmbedMode();
+  var soundBtn = document.getElementById('sound-toggle-btn');
+  if (soundBtn) soundBtn.addEventListener('click', function() { window.InfraApp.toggleSound(soundBtn); });
+  window.MountEx2(document.getElementById('exercise-root'));
+});
+  </script>
+</body>
+</html>

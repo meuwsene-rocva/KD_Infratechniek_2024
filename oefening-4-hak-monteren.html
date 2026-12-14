@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oefening 4: Huisaansluitkast (HAK) monteren & aansluiten — MBO College Westpoort</title>
+  <meta name="description" content="Pel een 4-aderige grondkabel veilig aan, bundel de aardlitze, sluit aders op kleurcode aan met VDE-momentschroevendraaier en spoor montagefouten op." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23ED1A3B'/%3E%3Cpath d='M8 11 L13.5 29 L20 16 L26.5 29 L32 11' fill='none' stroke='%23FFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            westpoort: { red: '#ED1A3B', dark: '#1B1918', bg: '#F4F5F7' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+:root {
+  --wp-red: #ED1A3B;
+  --wp-red-dark: #C41230;
+  --wp-red-soft: #FDE8EC;
+  --wp-ink: #1B1918;
+  --wp-ink-muted: #57534E;
+  --wp-bg: #F4F5F7;
+  --wp-surface: #FFFFFF;
+  --wp-border: #E2E5EB;
+  --wp-ok: #15803D;
+  --wp-ok-bg: #DCFCE7;
+  --wp-err: #B91C1C;
+  --wp-err-bg: #FEE2E2;
+  --wp-warn: #B45309;
+  --wp-warn-bg: #FEF3C7;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--wp-bg);
+  color: var(--wp-ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.westpoort-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+/* Embed / Canvas iframe mode */
+body.embed-mode .hide-in-embed {
+  display: none !important;
+}
+body.embed-mode .embed-compact-pad {
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.75rem !important;
+}
+body.embed-mode .embed-header {
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+/* Interactive SVG polish */
+.infra-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.svg-hotspot {
+  cursor: pointer;
+  transition: filter 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+.svg-hotspot:hover {
+  filter: brightness(1.06) drop-shadow(0 2px 6px rgba(27,25,24,0.18));
+}
+.svg-hotspot:focus-visible {
+  outline: 3px solid var(--wp-red);
+  outline-offset: 2px;
+}
+
+.zone-target {
+  cursor: pointer;
+  transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+.zone-target.zone-ready {
+  animation: pulseZone 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseZone {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.45; }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.anim-shake {
+  animation: shakeX 0.36s ease;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.anim-pop {
+  animation: popIn 0.24s ease-out forwards;
+}
+
+/* Large tablet-friendly action chips */
+.tool-btn {
+  min-height: 48px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+.tool-btn.selected {
+  border-color: var(--wp-red) !important;
+  background-color: var(--wp-red-soft) !important;
+  color: var(--wp-ink) !important;
+  box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.25);
+}
+.tool-btn.done {
+  border-color: #86EFAC !important;
+  background-color: #F0FDF4 !important;
+  color: #166534 !important;
+  opacity: 0.78;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #ECEEF2; }
+::-webkit-scrollbar-thumb { background: #C2C7D0; border-radius: 999px; }
+
+/* Print styling: print ONLY the certificate cleanly */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #FFFFFF !important; }
+  .no-print { display: none !important; }
+  #certificate-print-area {
+    display: block !important;
+    box-shadow: none !important;
+    border: 3px solid #1B1918 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    page-break-inside: avoid;
+  }
+  input.cert-name-input {
+    border: none !important;
+    border-bottom: 2px solid #1B1918 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#1B1918] min-h-screen flex flex-col">
+  <script>
+    (function(){
+      var p = new URLSearchParams(window.location.search);
+      var emb = p.get('embed') === 'true' || p.get('embed') === '1';
+      var ifr = false;
+      try { ifr = window.self !== window.top; } catch(e) { ifr = true; }
+      if (emb || ifr) document.body.classList.add('embed-mode');
+    })();
+  </script>
+
+  <!-- Compacte Westpoort Header (vergrendeld op 1 oefening, geen navigatie naar andere oefeningen) -->
+  <header class="no-print bg-white border-b border-[#E2E5EB] sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 embed-header flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 48" class="westpoort-logo" role="img" aria-label="MBO College Westpoort - ROC van Amsterdam">
+  <!-- Architectural Westpoort emblem -->
+  <g transform="translate(2, 4)">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="#ED1A3B"/>
+    <!-- Stylized W / infra conduit gateway -->
+    <path d="M8 11 L13.5 29 L20 16 L26.5 29 L32 11" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="8" y1="34" x2="32" y2="34" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  <!-- Crisp institutional wordmark -->
+  <text x="52" y="22" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" fill="#1B1918" letter-spacing="-0.02em">MBO College Westpoort</text>
+  <text x="52" y="38" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#ED1A3B" letter-spacing="0.06em">ROC VAN AMSTERDAM • INFRATECHNIEK</text>
+</svg>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-md bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">KD 23404 • B1-K1-W3 / P2-K1-W3</span>
+        <button type="button" id="sound-toggle-btn" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <span class="hidden sm:inline">Geluid aan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 embed-compact-pad">
+    <h1 class="sr-only">Oefening 4: Huisaansluitkast (HAK) monteren & aansluiten</h1>
+    <div id="exercise-root"></div>
+  </main>
+
+  <footer class="no-print hide-in-embed bg-white border-t border-[#E2E5EB] mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
+      <div><strong>MBO College Westpoort</strong> (ROC van Amsterdam) — Kwalificatiedossier Infratechniek (Crebonr. 23404, 2024)</div>
+      <div>Oefening 4 van 6 • B1-K1-W3 / P2-K1-W3 (Gevorderd)</div>
+    </div>
+  </footer>
+
+  <script>
+// === MBO College Westpoort Infra Runtime ===
+window.InfraApp = (function() {
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.07) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    } catch (_) {}
+  }
+
+  function sfxOk() {
+    playTone(523.25, 0, 0.12, 'triangle', 0.07);
+    playTone(659.25, 0.09, 0.16, 'triangle', 0.07);
+  }
+
+  function sfxErr() {
+    playTone(190, 0, 0.12, 'sawtooth', 0.055);
+    playTone(145, 0.10, 0.16, 'sawtooth', 0.055);
+  }
+
+  function sfxSuccess() {
+    playTone(523.25, 0, 0.13, 'triangle', 0.08);
+    playTone(659.25, 0.11, 0.13, 'triangle', 0.08);
+    playTone(783.99, 0.22, 0.15, 'triangle', 0.08);
+    playTone(1046.5, 0.34, 0.28, 'triangle', 0.09);
+  }
+
+  function detectEmbedMode() {
+    const params = new URLSearchParams(window.location.search);
+    const paramEmbed = params.get('embed') === 'true' || params.get('embed') === '1';
+    let inIframe = false;
+    try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+    if (paramEmbed || inIframe) {
+      document.body.classList.add('embed-mode');
+      return true;
+    }
+    return false;
+  }
+
+  function toggleSound(btn) {
+    soundEnabled = !soundEnabled;
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(soundEnabled));
+      btn.innerHTML = soundEnabled
+        ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg><span class="hidden sm:inline">Geluid aan</span>'
+        : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span class="hidden sm:inline">Geluid uit</span>';
+    }
+    if (soundEnabled) sfxOk();
+  }
+
+  function saveProgress(exId, data) {
+    try {
+      const store = JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+      store[exId] = { ...data, updatedAt: new Date().toISOString() };
+      localStorage.setItem('wp_infra_2024_progress', JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function loadProgress() {
+    try {
+      return JSON.parse(localStorage.getItem('wp_infra_2024_progress') || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderFeedback(el, type, title, text, norm) {
+    if (!el) return;
+    const styles = {
+      ok: 'bg-[#DCFCE7] border-[#86EFAC] text-[#14532D]',
+      err: 'bg-[#FEE2E2] border-[#FCA5A5] text-[#7F1D1D]',
+      warn: 'bg-[#FEF3C7] border-[#FCD34D] text-[#78350F]',
+      info: 'bg-[#F8FAFC] border-[#CBD5E1] text-[#1B1918]'
+    };
+    const icons = {
+      ok: '<svg class="w-5 h-5 shrink-0 text-[#15803D]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      err: '<svg class="w-5 h-5 shrink-0 text-[#B91C1C]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
+      warn: '<svg class="w-5 h-5 shrink-0 text-[#B45309]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>',
+      info: '<svg class="w-5 h-5 shrink-0 text-[#ED1A3B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/></svg>'
+    };
+    el.className = 'rounded-xl border p-3.5 transition-all ' + (styles[type] || styles.info);
+    if (type === 'err') {
+      el.classList.remove('anim-shake');
+      void el.offsetWidth;
+      el.classList.add('anim-shake');
+    }
+    el.innerHTML =
+      '<div class="flex items-start gap-2.5">' +
+        (icons[type] || icons.info) +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="font-bold text-sm leading-snug">' + escHtml(title) + '</div>' +
+          '<p class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95">' + escHtml(text) + '</p>' +
+          (norm ? '<div class="mt-2 inline-flex items-center px-2 py-0.5 rounded bg-white/75 text-[11px] font-semibold tracking-wide uppercase border border-black/10">' + escHtml(norm) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderChecklist(el, items) {
+    if (!el) return;
+    el.innerHTML = items.map((item, idx) => {
+      const done = !!item.done;
+      const active = !!item.active && !done;
+      const cls = done
+        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+        : active
+          ? 'bg-[#FFF5F6] border-[#ED1A3B] text-[#1B1918] font-semibold shadow-xs'
+          : 'bg-white border-[#E2E5EB] text-[#57534E]';
+      const badge = done
+        ? '<span class="w-6 h-6 rounded-full bg-[#15803D] text-white flex items-center justify-center shrink-0 text-xs font-bold">✓</span>'
+        : active
+          ? '<span class="w-6 h-6 rounded-full bg-[#ED1A3B] text-white flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>'
+          : '<span class="w-6 h-6 rounded-full bg-[#E5E7EB] text-[#57534E] flex items-center justify-center shrink-0 text-xs font-bold">' + (idx + 1) + '</span>';
+      return '<li class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm transition-colors ' + cls + '">' +
+        badge +
+        '<span class="leading-snug">' + escHtml(item.label) + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  return {
+    sfxOk, sfxErr, sfxSuccess,
+    detectEmbedMode, toggleSound,
+    saveProgress, loadProgress,
+    escHtml, renderFeedback, renderChecklist
+  };
+})();
+document.addEventListener('keydown', function(e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && (e.target.classList.contains('svg-hotspot') || e.target.classList.contains('zone-target'))) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+window.MountEx4 = function(root, onComplete) {
+  const { sfxOk, sfxErr, sfxSuccess, renderFeedback, renderChecklist, saveProgress } = window.InfraApp;
+
+  const WIRES = [
+    { id: 'L1', label: 'Bruine ader (Fase L1)', color: '#92400E', stroke: '#451A03', termX: 210, startX: 382 },
+    { id: 'L2', label: 'Zwarte ader (Fase L2)', color: '#1F2937', stroke: '#030712', termX: 315, startX: 400 },
+    { id: 'L3', label: 'Grijze ader (Fase L3)', color: '#94A3B8', stroke: '#475569', termX: 420, startX: 420 },
+    { id: 'N',  label: 'Blauwe ader (Nulleider N)', color: '#2563EB', stroke: '#1E3A8A', termX: 525, startX: 440 },
+    { id: 'PE', label: 'Aardlitze + geel/groene kous (PE)', color: '#16A34A', stroke: '#14532D', termX: 630, startX: 458, isPe: true }
+  ];
+
+  let state = {
+    phase: 1, // 1: Kabel aanpellen (3 stappen), 2: Aders aansluiten (5), 3: VDE-moment vastzetten, 4: Foutzoekronde collega-kast (2 fouten), 5: Done
+    prepStep: 0, // 0: niets, 1: buitenmantel gepeld, 2: aardlitze gebundeld + kous, 3: trekontlasting vast + aders gestript
+    selectedWire: null,
+    connected: {}, // L1, L2, L3, N, PE -> true
+    selectedDriver: null, // 'vde' | 'plain'
+    torqued: false,
+    defectsFixed: { copper: false, clamp: false },
+    errors: 0,
+    completed: false
+  };
+
+  function reset() {
+    state = {
+      phase: 1,
+      prepStep: 0,
+      selectedWire: null,
+      connected: {},
+      selectedDriver: null,
+      torqued: false,
+      defectsFixed: { copper: false, clamp: false },
+      errors: 0,
+      completed: false
+    };
+    render();
+    showFb('info', 'Opdracht: Huisaansluitkast (HAK) monteren', 'De laagspanningsgrondkabel (VO-YMvKas, 4-aderig + aardlitze) is aantoonbaar spanningsloos en ingevoerd. Begin met Stap 1: pel de kabel in de juiste volgorde aan.', 'B1-K1-W3 / P2-K1-W3 • BEI-BLS');
+  }
+
+  function showFb(type, title, text, norm) {
+    renderFeedback(root.querySelector('#ex4-feedback'), type, title, text, norm);
+  }
+
+  function addError(title, text, norm) {
+    state.errors++;
+    sfxErr();
+    updateCounters();
+    showFb('err', title, text, norm);
+  }
+
+  function updateCounters() {
+    const errEl = root.querySelector('#ex4-errors');
+    if (errEl) errEl.textContent = String(state.errors);
+    const badge = root.querySelector('#ex4-phase-badge');
+    if (badge) {
+      const m = { 1: 'Fase 1/4: Aanpellen', 2: 'Fase 2/4: Aansluiten', 3: 'Fase 3/4: Moment (VDE)', 4: 'Fase 4/4: Eindinspectie', 5: 'Afgerond ✓' };
+      badge.textContent = m[state.phase] || '';
+    }
+    const connCount = Object.keys(state.connected).length;
+    const defCount = (state.defectsFixed.copper ? 1 : 0) + (state.defectsFixed.clamp ? 1 : 0);
+    renderChecklist(root.querySelector('#ex4-checklist'), [
+      { label: 'Grondkabel aanpellen & aardlitze kousen (' + state.prepStep + '/3)', done: state.prepStep === 3, active: state.phase === 1 },
+      { label: '5 aders op juiste klem aansluiten (' + connCount + '/5)', done: connCount === 5, active: state.phase === 2 },
+      { label: 'Vastzetten met VDE 1000 V momentschroevendraaier', done: state.torqued, active: state.phase === 3 },
+      { label: '2 montagefouten bij collega-HAK opsporen (' + defCount + '/2)', done: defCount === 2, active: state.phase === 4 }
+    ]);
+  }
+
+  function buildSvg() {
+    const isInspect = state.phase >= 4;
+
+    return `
+    <svg viewBox="0 0 840 520" class="infra-svg rounded-xl border border-[#D8DCE3] bg-[#D6BC96]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Opengewerkte laagspannings-huisaansluitkast op meterkastwand">
+      <defs>
+        <pattern id="ex4-wood" width="40" height="20" patternUnits="userSpaceOnUse">
+          <rect width="40" height="20" fill="#D8BE98"/>
+          <path d="M0 10 Q20 7 40 10" fill="none" stroke="#C7AA80" stroke-width="1"/>
+        </pattern>
+        <pattern id="ex4-pe" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="12" fill="#16A34A"/>
+          <rect x="6" width="6" height="12" fill="#FACC15"/>
+        </pattern>
+      </defs>
+
+      <!-- Meterkast achterwand (houten meterbord) -->
+      <rect x="0" y="0" width="840" height="520" fill="url(#ex4-wood)"/>
+      <!-- Bovenbalk status -->
+      <rect x="0" y="0" width="840" height="44" fill="#1B1918"/>
+      <text x="18" y="27" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">${isInspect ? 'FASE 4: EINDINSPECTIE COLLEGA-AANSLUITING (HUISNR. 16) — ZOEK 2 MONTAGEFOUTEN!' : 'LAAGSPANNINGS-HUISAANSLUITKAST (HAK 3×25A) — VO-YMvKas 4×10 mm² + AARDLITZE'}</text>
+      <rect x="692" y="10" width="132" height="24" rx="5" fill="#15803D"/>
+      <text x="758" y="26" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">SPANNINGSLOOS ✓</text>
+
+      <!-- Invoerbuis uit vloer onderaan -->
+      <rect x="394" y="408" width="52" height="112" fill="#64748B" stroke="#334155" stroke-width="2"/>
+      <text x="498" y="492" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#3B2919">← Invoerbocht meterkast</text>
+
+      <!-- HAK Behuizing (polycarbonaat kast) -->
+      <rect x="132" y="58" width="576" height="354" rx="14" fill="#374151" stroke="#1F2937" stroke-width="3"/>
+      <rect x="148" y="74" width="544" height="322" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+
+      <!-- Kast label -->
+      <rect x="164" y="84" width="218" height="22" rx="4" fill="#1B1918"/>
+      <text x="273" y="99" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">NETBEHEER HAK • 3×230/400 V</text>
+      <rect x="526" y="84" width="150" height="22" rx="4" fill="${state.torqued || isInspect ? '#DCFCE7' : '#FEF3C7'}" stroke="${state.torqued || isInspect ? '#15803D' : '#D97706'}" stroke-width="1"/>
+      <text x="601" y="99" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="${state.torqued || isInspect ? '#14532D' : '#92400E'}">${isInspect ? 'Inspecteer op fouten!' : state.torqued ? 'Aanhaalmoment OK ✓' : 'Moment: 3,5 Nm'}</text>
+
+      <!-- Hoofdzekeringhouders bovenin (L1, L2, L3) -->
+      ${[
+        ['L1 (25A)', 180],
+        ['L2 (25A)', 285],
+        ['L3 (25A)', 390]
+      ].map(([txt, hx]) => `
+        <g transform="translate(${hx}, 116)">
+          <rect width="60" height="54" rx="6" fill="#E2E8F0" stroke="#475569" stroke-width="1.8"/>
+          <circle cx="30" cy="24" r="14" fill="#FFFFFF" stroke="#1B1918" stroke-width="2"/>
+          <circle cx="30" cy="24" r="5" fill="#FACC15" stroke="#A16207" stroke-width="1.2"/>
+          <text x="30" y="49" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#1B1918">${txt}</text>
+        </g>
+      `).join('')}
+      <!-- N & PE rails bovenin -->
+      <rect x="495" y="116" width="60" height="54" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.8"/>
+      <text x="525" y="148" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="900" fill="#1E3A8A">N</text>
+      <rect x="600" y="116" width="60" height="54" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+      <text x="630" y="148" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="900" fill="#14532D">PE / ⏚</text>
+
+      <!-- === KLEMMENBALK (L1, L2, L3, N, PE) === -->
+      <g id="ex4-terminal-bar" class="${state.phase === 3 && state.selectedDriver ? 'zone-target zone-ready' : ''}" data-torque="bar">
+        <rect x="166" y="180" width="508" height="72" rx="8" fill="#E2E8F0" stroke="${state.phase === 3 && state.selectedDriver ? '#ED1A3B' : '#64748B'}" stroke-width="${state.phase === 3 && state.selectedDriver ? '3' : '1.5'}"/>
+        ${WIRES.map(w => {
+          const isConn = isInspect || !!state.connected[w.id];
+          const highlight = state.phase === 2 && state.selectedWire && !state.connected[w.id];
+          return `
+            <g class="${state.phase === 2 && !state.connected[w.id] ? 'svg-hotspot' : ''}" data-term="${w.id}" tabindex="0" role="button" aria-label="Klem ${w.id}">
+              <rect x="${w.termX - 32}" y="188" width="64" height="56" rx="6" fill="${isConn ? '#DCFCE7' : '#FFFFFF'}" stroke="${highlight ? '#ED1A3B' : isConn ? '#15803D' : '#475569'}" stroke-width="${highlight ? '2.8' : '1.8'}"/>
+              <!-- Koperen klem + schroef -->
+              <rect x="${w.termX - 14}" y="200" width="28" height="26" rx="3" fill="#D97706" stroke="#78350F" stroke-width="1.5"/>
+              <circle cx="${w.termX}" cy="213" r="8" fill="#FDE68A" stroke="#78350F" stroke-width="1.5"/>
+              <line x1="${w.termX - 5}" y1="213" x2="${w.termX + 5}" y2="213" stroke="#78350F" stroke-width="2"/>
+              <text x="${w.termX}" y="240" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="900" fill="#1B1918">${w.id}${isConn ? ' ✓' : ''}</text>
+            </g>
+          `;
+        }).join('')}
+      </g>
+
+      <!-- === AANGESLOTEN ADERS (Fase 2+ of Inspectiefase 4) === -->
+      ${WIRES.map(w => {
+        const isConn = isInspect || !!state.connected[w.id];
+        if (!isConn) return '';
+        const strokeCol = w.isPe ? 'url(#ex4-pe)' : w.color;
+        const pathD = `M ${w.startX} 352 C ${w.startX} 302, ${w.termX} 296, ${w.termX} 244`;
+        // Fout 1 in inspectie: L2 heeft te ver afgestript bloot koper!
+        const hasCopperDefect = isInspect && w.id === 'L2' && !state.defectsFixed.copper;
+        return `
+          <g>
+            ${hasCopperDefect ? `
+              <path d="M ${w.startX} 352 C ${w.startX} 302, ${w.termX} 296, ${w.termX} 266" fill="none" stroke="${strokeCol}" stroke-width="8" stroke-linecap="round"/>
+              <!-- Bloot koper steekt te ver uit de klem! -->
+              <line x1="${w.termX}" y1="266" x2="${w.termX}" y2="244" stroke="#EA580C" stroke-width="7" stroke-linecap="round"/>
+              <g class="svg-hotspot" data-defect="copper" tabindex="0" role="button" aria-label="Montagefout: bloot koper te ver afgestript bij L2">
+                <circle cx="${w.termX}" cy="260" r="16" fill="#FEE2E2" fill-opacity="0.55" stroke="#ED1A3B" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <rect x="${w.termX - 66}" y="278" width="132" height="20" rx="4" fill="#1B1918" fill-opacity="0.88"/>
+                <text x="${w.termX}" y="292" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#FDE68A">Bloot koper (L2)</text>
+              </g>
+            ` : `
+              <path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="8" stroke-linecap="round"/>
+            `}
+          </g>
+        `;
+      }).join('')}
+
+      <!-- === LOSSE ADERS NA AANPELLEN (nog niet aangesloten in Fase 1/2) === -->
+      ${!isInspect && state.prepStep >= 1 ? `
+        <g>
+          <!-- Aardlitze (gevlochten koper of met geel/groene kous) -->
+          ${!state.connected.PE ? (state.prepStep >= 2
+            ? '<path d="M 454 352 Q 485 322 496 300" fill="none" stroke="url(#ex4-pe)" stroke-width="8" stroke-linecap="round"/>'
+            : '<path d="M 444 356 Q 478 334 486 312 M 446 356 Q 486 340 496 322" fill="none" stroke="#D97706" stroke-width="3" stroke-dasharray="3 2"/>'
+          ) : ''}
+          <!-- 4 kleurenaders steken uit mantel -->
+          ${WIRES.filter(w => !w.isPe && !state.connected[w.id]).map((w, i) => {
+            const tx = 352 + i * 32;
+            const stripped = state.prepStep >= 3;
+            return `
+              <line x1="${w.startX}" y1="354" x2="${tx}" y2="306" stroke="${w.color}" stroke-width="8" stroke-linecap="round"/>
+              ${stripped ? '<line x1="' + tx + '" y1="306" x2="' + tx + '" y2="294" stroke="#EA580C" stroke-width="4.5" stroke-linecap="round"/>' : ''}
+            `;
+          }).join('')}
+        </g>
+      ` : ''}
+
+      <!-- === INKOMENDE ZWARTE GRONDKABEL === -->
+      <rect x="403" y="${(!isInspect && state.prepStep === 0) ? '290' : '350'}" width="34" height="${(!isInspect && state.prepStep === 0) ? '230' : '170'}" rx="6" fill="#1F2937" stroke="#030712" stroke-width="2"/>
+      ${!isInspect && state.prepStep === 0 ? `
+        <rect x="332" y="302" width="176" height="24" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+        <text x="420" y="318" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="800" fill="#92400E">VO-YMvKas nog ongepeld</text>
+      ` : ''}
+
+      <!-- === TREKONTLASTING / KABELKLEM === -->
+      ${(() => {
+        const hasClampDefect = isInspect && !state.defectsFixed.clamp;
+        const clamped = (!isInspect && state.prepStep >= 3) || (isInspect && state.defectsFixed.clamp);
+        return `
+          <g class="${hasClampDefect ? 'svg-hotspot' : ''}" data-defect="${hasClampDefect ? 'clamp' : ''}" transform="${hasClampDefect ? 'rotate(14 420 370)' : ''}" tabindex="${hasClampDefect ? '0' : '-1'}">
+            <rect x="344" y="356" width="152" height="26" rx="5" fill="${clamped ? '#94A3B8' : '#CBD5E1'}" stroke="${hasClampDefect ? '#ED1A3B' : '#334155'}" stroke-width="${hasClampDefect ? '3' : '2'}"/>
+            <circle cx="358" cy="369" r="5" fill="#475569"/>
+            <circle cx="482" cy="369" r="5" fill="#475569"/>
+            <text x="420" y="373" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#1B1918">${hasClampDefect ? 'LOSSE KLEM!' : clamped ? 'Trekontlasting ✓' : 'Kabelklem (open)'}</text>
+          </g>
+        `;
+      })()}
+
+      <!-- Statusbadge inspectie fouten hersteld -->
+      ${isInspect ? `
+        <g transform="translate(164, 344)">
+          <rect width="174" height="42" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+          <text x="12" y="18" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#1B1918">INSPECTIE-CHECK:</text>
+          <text x="12" y="33" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="${(state.defectsFixed.copper && state.defectsFixed.clamp) ? '#15803D' : '#ED1A3B'}">Gevonden fouten: ${(state.defectsFixed.copper?1:0)+(state.defectsFixed.clamp?1:0)} / 2</text>
+        </g>
+      ` : ''}
+    </svg>`;
+  }
+
+  function renderActionPanel() {
+    const panel = root.querySelector('#ex4-action-panel');
+    if (!panel) return;
+
+    if (state.phase === 1) {
+      const steps = [
+        { id: 1, label: '1. Buitenmantel afpellen op voorgeschreven lengte (met kabelmes)' },
+        { id: 2, label: '2. Koperen aardlitze bundelen & voorzien van geel/groene isolatiekous' },
+        { id: 3, label: '3. Kabel vastzetten in trekontlasting & aders op maat strippen' }
+      ];
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 1 — Grondkabel aanpellen (juiste volgorde!)</div>
+        <p class="text-xs text-[#57534E] mb-3">Klik de voorbereidingshandelingen in de technisch juiste volgorde aan.</p>
+        <div class="grid grid-cols-1 gap-2">
+          ${steps.map(s => {
+            const done = state.prepStep >= s.id;
+            return `<button type="button" data-prep="${s.id}" class="tool-btn text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-semibold ${done ? 'done' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918] text-[#1B1918]'}" ${done ? 'disabled' : ''}>
+              ${done ? '✓ ' : ''}${s.label}
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+      panel.querySelectorAll('[data-prep]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wanted = Number(btn.dataset.prep);
+          if (wanted !== state.prepStep + 1) {
+            addError('Verkeerde montagevolgorde!', 'Pel eerst de buitenmantel af, bundel daarna direct de losse koperdraden van de aardlitze in een isolatiekous (anders kunnen losse draadjes sluiting maken!), en zet tot slot de trekontlasting vast en strip de aders.', 'P2-K1-W3 • Kabelbewerking');
+            return;
+          }
+          state.prepStep = wanted;
+          sfxOk();
+          if (state.prepStep === 3) {
+            state.phase = 2;
+            showFb('ok', 'Kabel netjes aangepeeld en gestript!', 'De aardlitze is geïsoleerd, de kabel zit stevig in de trekontlasting en de aders zijn zonder insnijden gestript. Ga door met Stap 2: sluit elke ader aan op de juiste klem in de HAK!', 'NEN 1010 • Kleurcodering');
+          } else {
+            showFb('ok', 'Stap ' + wanted + '/3 uitgevoerd', wanted === 1 ? 'Buitenmantel schoon verwijderd zonder de koperlitze te beschadigen.' : 'Aardlitze netjes gebundeld en geïsoleerd met geel/groene kous.', 'Kabelbewerking');
+          }
+          render();
+        });
+      });
+    } else if (state.phase === 2) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 2 — Aders aansluiten op kleurcode</div>
+        <p class="text-xs text-[#57534E] mb-3">1) Tik hieronder een ader aan. 2) Tik op de bijbehorende klem (<strong>L1, L2, L3, N of PE</strong>) in de HAK.</p>
+        <div class="grid grid-cols-1 gap-2">
+          ${WIRES.map(w => {
+            const done = !!state.connected[w.id];
+            const sel = state.selectedWire === w.id;
+            return `<button type="button" data-wire="${w.id}" class="tool-btn text-left px-3 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-semibold ${done ? 'done' : sel ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918] text-[#1B1918]'}" ${done ? 'disabled' : ''}>
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded-full border border-black/25 shrink-0" style="background:${w.isPe ? 'linear-gradient(135deg,#16A34A 50%,#FACC15 50%)' : w.color}"></span>
+                  <span>${w.label}</span>
+                </span>
+                <span class="text-xs font-bold ${done ? 'text-[#15803D]' : sel ? 'text-[#ED1A3B]' : 'text-[#6B7280]'}">${done ? w.id + ' ✓' : sel ? 'Tik klem →' : 'Kies'}</span>
+              </div>
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+      panel.querySelectorAll('[data-wire]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedWire = btn.dataset.wire;
+          render();
+        });
+      });
+    } else if (state.phase === 3) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 3 — Klemmen op moment vastzetten</div>
+        <p class="text-xs text-[#57534E] mb-3">Kies het juiste gereedschap en tik op de <strong>klemmenbalk</strong> in de HAK om alle verbindingen op 3,5 Nm vast te zetten.</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-drv="vde" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 text-xs sm:text-sm font-semibold ${state.selectedDriver === 'vde' ? 'selected' : 'bg-white border-[#D8DCE3] hover:border-[#1B1918]'}">
+            <div class="font-bold">🔧 VDE 1000 V momentschroevendraaier</div>
+            <div class="text-[11px] text-[#57534E] mt-0.5">Volledig geïsoleerd gereedschap (IEC 60900) met instelbaar moment.</div>
+          </button>
+          <button type="button" data-drv="plain" class="tool-btn text-left px-3.5 py-3 rounded-xl border-2 text-xs sm:text-sm font-semibold bg-white border-[#D8DCE3] hover:border-[#1B1918]">
+            <div class="font-bold">🪛 Gewone ongeïsoleerde schroevendraaier</div>
+            <div class="text-[11px] text-[#57534E] mt-0.5">Standaard stalen schacht zonder momentbegrenzing.</div>
+          </button>
+        </div>
+      `;
+      panel.querySelectorAll('[data-drv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.drv === 'plain') {
+            addError('Onveilig gereedschap voor LS-kasten!', 'Bij montage in netgebonden laagspanningscomponenten gebruik je VDE 1000 V geïsoleerd gereedschap én een momentschroevendraaier. Een te losse klem geeft overgangsweerstand en brandgevaar!', 'BEI-BLS • VDE 1000 V');
+            return;
+          }
+          state.selectedDriver = 'vde';
+          sfxOk();
+          showFb('info', 'VDE 1000 V momentschroevendraaier geselecteerd', 'Tik nu op de rood omrande klemmenbalk in de HAK om alle 5 aansluitingen op 3,5 Nm vast te zetten.', 'P2-K1-W3 • Aanhaalmoment');
+          render();
+        });
+      });
+    } else if (state.phase === 4) {
+      panel.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#ED1A3B] mb-2">Stap 4 — Eindinspectie: spoor 2 montagefouten op!</div>
+        <p class="text-xs text-[#57534E] mb-3">Je controleert de HAK van huisnr. 16 die een collega net heeft aangesloten. Er zitten <strong>2 serieuze montagefouten</strong> in de kast. <strong>Tik beide fouten direct in de tekening aan!</strong></p>
+        <div class="space-y-2 text-xs">
+          <div class="p-2.5 rounded-lg border ${state.defectsFixed.copper ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#14532D]' : 'bg-[#F8FAFC] border-[#E2E5EB] text-[#57534E]'}">
+            <strong>Fout 1:</strong> ${state.defectsFixed.copper ? 'Te ver afgestript bloot koper bij L2 hersteld ✓' : 'Inspecteer de aderisolatie bij alle 5 klemmen...'}
+          </div>
+          <div class="p-2.5 rounded-lg border ${state.defectsFixed.clamp ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#14532D]' : 'bg-[#F8FAFC] border-[#E2E5EB] text-[#57534E]'}">
+            <strong>Fout 2:</strong> ${state.defectsFixed.clamp ? 'Losse kabelklem (trekontlasting) vastgezet ✓' : 'Inspecteer de mechanische bevestiging onderin de kast...'}
+          </div>
+        </div>
+      `;
+    } else {
+      panel.innerHTML = `
+        <div class="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] p-4 text-[#14532D] anim-pop">
+          <div class="font-extrabold text-base">HAK vakkundig gemonteerd &amp; geïnspecteerd!</div>
+          <p class="text-xs sm:text-sm mt-1">Je hebt <strong>B1-K1-W3 / P2-K1-W3</strong> afgerond met <strong>${state.errors} fout(en)</strong>.</p>
+          <button type="button" id="ex4-replay" class="mt-3 px-4 py-2.5 rounded-lg bg-[#1B1918] text-white text-xs sm:text-sm font-bold hover:bg-[#333] cursor-pointer">Oefening opnieuw spelen</button>
+        </div>
+      `;
+      panel.querySelector('#ex4-replay').addEventListener('click', reset);
+    }
+  }
+
+  function bindSvgEvents() {
+    const svgWrap = root.querySelector('#ex4-svg-wrap');
+    if (!svgWrap) return;
+
+    svgWrap.querySelectorAll('[data-term]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (state.phase !== 2) return;
+        const tid = el.dataset.term;
+        if (state.connected[tid]) return;
+        if (!state.selectedWire) {
+          showFb('warn', 'Selecteer eerst een ader rechts', 'Tik rechts eerst op een ader (bijv. bruin, zwart, grijs, blauw of aardlitze) en tik daarna op de juiste klem in de HAK.', 'NEN 1010');
+          return;
+        }
+        if (state.selectedWire === tid) {
+          state.connected[tid] = true;
+          state.selectedWire = null;
+          sfxOk();
+          if (Object.keys(state.connected).length === 5) {
+            state.phase = 3;
+            showFb('ok', 'Alle 5 aders op de juiste klem aangesloten!', 'Kleurcodering 100% correct (L1 bruin, L2 zwart, L3 grijs, N blauw, aardlitze op PE). Zet nu alle klemmen op moment vast met het juiste gereedschap!', 'NEN 1010 • Kleurcodering OK');
+          } else {
+            showFb('ok', 'Klem ' + tid + ' correct aangesloten', 'De ader zit netjes op de voorgeschreven klem. Ga door met de volgende ader.', 'NEN 1010');
+          }
+          render();
+        } else {
+          addError('Verkeerde klem voor deze ader!', 'Kijk goed naar de NEN 1010 kleurcodering: L1 = bruin, L2 = zwart, L3 = grijs, N (nul) = blauw, PE (aardlitze) = geel/groen. Verwisselen van fase en nul veroorzaakt 400 V schade of direct elektrocutiegevaar!', 'NEN 1010 • BEI-BLS');
+        }
+      });
+    });
+
+    const barEl = svgWrap.querySelector('[data-torque="bar"]');
+    if (barEl && state.phase === 3) {
+      barEl.addEventListener('click', () => {
+        if (state.selectedDriver !== 'vde') {
+          showFb('warn', 'Kies eerst de VDE-momentschroevendraaier', 'Selecteer rechts de VDE 1000 V momentschroevendraaier en tik daarna op de klemmenbalk.', 'BEI-BLS');
+          return;
+        }
+        state.torqued = true;
+        state.phase = 4;
+        sfxOk();
+        showFb('ok', 'Alle klemmen op 3,5 Nm vastgezet! Nu: Eindinspectie', 'Je eigen HAK is perfect! Controleer nu als laatste stap de HAK van huisnr. 16 in beeld en tik de 2 montagefouten direct aan.', 'P2-K1-W3 • Kwaliteitscontrole');
+        render();
+      });
+    }
+
+    svgWrap.querySelectorAll('[data-defect]').forEach(el => {
+      const def = el.dataset.defect;
+      if (!def) return;
+      el.addEventListener('click', () => {
+        if (state.phase !== 4) return;
+        if (def === 'copper' && !state.defectsFixed.copper) {
+          state.defectsFixed.copper = true;
+          sfxOk();
+          showFb('ok', 'Fout 1 opgespoord: Te ver afgestript bloot koper (L2)!', 'De isolatie moet tot vlak aan de klem doorlopen. Uitstekend bloot koper vergroot het risico op vlamboog, kortsluiting en aanrakingsgevaar. Fout hersteld!', 'BEI-BLS • Montagekwaliteit');
+        } else if (def === 'clamp' && !state.defectsFixed.clamp) {
+          state.defectsFixed.clamp = true;
+          sfxOk();
+          showFb('ok', 'Fout 2 opgespoord: Losse trekontlasting (kabelklem)!', 'Zonder vastgezette trekontlasting kunnen grondzetting of trekkrachten de aders uit de klemmen trekken. Klem rechtgezet en vastgedraaid!', 'B1-K1-W3 • Trekontlasting');
+        }
+        if (state.defectsFixed.copper && state.defectsFixed.clamp) {
+          state.phase = 5;
+          state.completed = true;
+          sfxSuccess();
+          saveProgress('ex4', { completed: true, errors: state.errors });
+          showFb('ok', 'Oefening 4 voltooid! HAK vakkundig gemonteerd en gecontroleerd', 'Beide montagefouten zijn hersteld en je eigen aansluiting voldoet aan alle normen. Aantal fouten: ' + state.errors + '.', 'B1-K1-W3 / P2-K1-W3 Behaald ✓');
+          if (onComplete) onComplete({ id: 'ex4', errors: state.errors });
+        }
+        render();
+      });
+    });
+  }
+
+  function render() {
+    const svgWrap = root.querySelector('#ex4-svg-wrap');
+    if (svgWrap) {
+      svgWrap.innerHTML = buildSvg();
+      bindSvgEvents();
+    }
+    updateCounters();
+    renderActionPanel();
+  }
+
+  root.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-3 sm:p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FDE8EC] text-[#ED1A3B] text-xs font-bold">B1-K1-W3 / P2-K1-W3 • Gevorderd</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#1B1918] mt-0.5">4. Huisaansluitkast (HAK) monteren &amp; aansluiten</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="ex4-phase-badge" class="px-2.5 py-1 rounded-lg bg-[#1B1918] text-white text-xs font-bold">Fase 1/4</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#F4F5F7] border border-[#E2E5EB] text-xs font-bold text-[#1B1918]">Fouten: <span id="ex4-errors" class="text-[#ED1A3B]">0</span></span>
+              <button type="button" id="ex4-reset" class="px-3 py-1.5 rounded-lg border border-[#D8DCE3] bg-white hover:bg-[#F4F5F7] text-xs font-bold text-[#1B1918] cursor-pointer">Opnieuw</button>
+            </div>
+          </div>
+          <div id="ex4-svg-wrap"></div>
+        </div>
+        <div id="ex4-feedback"></div>
+      </div>
+      <div class="lg:col-span-4 space-y-3">
+        <div id="ex4-action-panel" class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs"></div>
+        <div class="bg-white rounded-2xl border border-[#E2E5EB] p-4 shadow-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#57534E] mb-2.5">Voortgangschecklist</div>
+          <ul id="ex4-checklist" class="space-y-2"></ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#ex4-reset').addEventListener('click', reset);
+  reset();
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  window.InfraApp.detectEmbedMode();
+  var soundBtn = document.getElementById('sound-toggle-btn');
+  if (soundBtn) soundBtn.addEventListener('click', function() { window.InfraApp.toggleSound(soundBtn); });
+  window.MountEx4(document.getElementById('exercise-root'));
+});
+  </script>
+</body>
+</html>
